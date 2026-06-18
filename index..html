@@ -1,0 +1,2494 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FamZone - Family Chore & Schedule Hub</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Quicksand:wght@300..700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        fredoka: ['Fredoka', 'sans-serif'],
+                        quicksand: ['Quicksand', 'sans-serif'],
+                    },
+                    colors: {
+                        family: {
+                            purple: '#8B5CF6',
+                            pink: '#EC4899',
+                            blue: '#3B82F6',
+                            green: '#10B981',
+                            yellow: '#F59E0B',
+                            orange: '#F97316'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+        }
+        h1, h2, h3, .brand-font {
+            font-family: 'Fredoka', sans-serif;
+        }
+        /* Custom scrollbar for beautiful dashboard cards */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f39c12;
+            opacity: 0.9;
+            z-index: 1000;
+            border-radius: 50%;
+            animation: fall 2.5s linear infinite;
+        }
+        @keyframes fall {
+            0% { transform: translateY(-50px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col overflow-hidden text-slate-800">
+
+    <!-- Confetti Container -->
+    <div id="confetti-container" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
+
+    <!-- Toast Notification System -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+    <header class="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shrink-0 shadow-sm relative z-10">
+        <div class="flex items-center gap-3">
+            <div class="bg-gradient-to-tr from-violet-500 to-pink-500 text-white p-2.5 rounded-2xl shadow-md transform rotate-[-3deg] hover:rotate-0 transition-all duration-300">
+                <i class="fa-solid fa-house-chimney-window text-2xl"></i>
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold tracking-wide bg-gradient-to-r from-violet-600 to-pink-500 bg-clip-text text-transparent">FamZone</h1>
+                <p class="text-xs text-slate-500 font-medium">Cooperative Family Hub</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+            <!-- Kids Point Overview -->
+            <div class="hidden md:flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-full text-sm font-semibold text-slate-600">
+                <span id="header-kids-avatars" class="flex -space-x-1.5">
+                    <!-- Dynamic -->
+                </span>
+                <span>Chore Buddies!</span>
+            </div>
+
+            <!-- Parent Mode Button -->
+            <button id="parent-mode-btn" onclick="toggleParentMode()" class="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold shadow-sm transition-all duration-200 border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">
+                <i id="parent-mode-icon" class="fa-solid fa-lock text-violet-500"></i>
+                <span id="parent-mode-text">Parent Area</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="flex-1 flex overflow-hidden">
+        <!-- Sidebar Navigation -->
+        <nav class="w-20 md:w-64 bg-white border-r border-slate-200 flex flex-col justify-between p-3 shrink-0">
+            <div class="space-y-2">
+                <!-- Navigation Tabs -->
+                <button onclick="switchTab('dashboard')" class="nav-tab active-tab w-full flex flex-col md:flex-row items-center gap-1 md:gap-3 p-3 rounded-2xl text-center md:text-left text-violet-600 bg-violet-50 font-bold transition-all duration-150">
+                    <i class="fa-solid fa-gauge text-xl md:text-lg"></i>
+                    <span class="text-[10px] md:text-sm">Dashboard</span>
+                </button>
+                <button onclick="switchTab('chores')" class="nav-tab w-full flex flex-col md:flex-row items-center gap-1 md:gap-3 p-3 rounded-2xl text-center md:text-left text-slate-500 hover:bg-slate-50 hover:text-slate-700 font-bold transition-all duration-150">
+                    <i class="fa-solid fa-star text-xl md:text-lg text-yellow-500"></i>
+                    <span class="text-[10px] md:text-sm">Chores & Rewards</span>
+                </button>
+                <button onclick="switchTab('school')" class="nav-tab w-full flex flex-col md:flex-row items-center gap-1 md:gap-3 p-3 rounded-2xl text-center md:text-left text-slate-500 hover:bg-slate-50 hover:text-slate-700 font-bold transition-all duration-150">
+                    <i class="fa-solid fa-graduation-cap text-xl md:text-lg text-blue-500"></i>
+                    <span class="text-[10px] md:text-sm">School Work</span>
+                </button>
+                <button onclick="switchTab('calendar')" class="nav-tab w-full flex flex-col md:flex-row items-center gap-1 md:gap-3 p-3 rounded-2xl text-center md:text-left text-slate-500 hover:bg-slate-50 hover:text-slate-700 font-bold transition-all duration-150">
+                    <i class="fa-solid fa-calendar-days text-xl md:text-lg text-pink-500"></i>
+                    <span class="text-[10px] md:text-sm">Schedule</span>
+                </button>
+                <button onclick="switchTab('meals')" class="nav-tab w-full flex flex-col md:flex-row items-center gap-1 md:gap-3 p-3 rounded-2xl text-center md:text-left text-slate-500 hover:bg-slate-50 hover:text-slate-700 font-bold transition-all duration-150">
+                    <i class="fa-solid fa-utensils text-xl md:text-lg text-orange-500"></i>
+                    <span class="text-[10px] md:text-sm">Meal Planner</span>
+                </button>
+                <button onclick="switchTab('groceries')" class="nav-tab w-full flex flex-col md:flex-row items-center gap-1 md:gap-3 p-3 rounded-2xl text-center md:text-left text-slate-500 hover:bg-slate-50 hover:text-slate-700 font-bold transition-all duration-150">
+                    <i class="fa-solid fa-basket-shopping text-xl md:text-lg text-emerald-500"></i>
+                    <span class="text-[10px] md:text-sm">Groceries</span>
+                </button>
+            </div>
+
+            <div id="sidebar-parent-indicator" class="bg-slate-50 rounded-2xl p-3 border border-slate-100 hidden md:block space-y-2">
+                <div class="flex items-center gap-2">
+                    <div id="status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-300"></div>
+                    <span id="status-text" class="text-xs font-semibold text-slate-500">Kids Dashboard</span>
+                </div>
+                <button id="sidebar-manage-family-btn" onclick="openManageFamilyModal()" class="parent-only hidden w-full bg-indigo-600 hover:bg-indigo-700 text-white py-1.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-users-gear"></i> Manage Family
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Dynamic View Container -->
+        <main class="flex-1 bg-slate-100 overflow-y-auto p-4 md:p-6 relative">
+
+            <!-- TAB 1: DASHBOARD -->
+            <section id="tab-dashboard" class="tab-content space-y-6">
+                <!-- Welcome & Spark Info Bar -->
+                <div class="bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-500 rounded-3xl p-6 text-white shadow-xl relative overflow-hidden">
+                    <div class="absolute right-0 top-0 translate-x-10 -translate-y-10 w-48 h-48 bg-white opacity-10 rounded-full blur-2xl"></div>
+                    <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div>
+                            <h2 class="text-2xl md:text-4xl font-extrabold mb-1">Hello, Super Family! 👋</h2>
+                            <p class="text-violet-100 font-medium text-sm md:text-base">Ready to tackle today's adventures together? Check out your chores and points!</p>
+                        </div>
+                        <div class="flex flex-wrap gap-3">
+                            <button onclick="openManageFamilyModal()" class="parent-only hidden bg-white/20 hover:bg-white/30 text-white border border-white/35 px-4 py-2 rounded-2xl text-sm font-bold shadow-md transition-all">
+                                <i class="fa-solid fa-users-gear mr-1"></i> Edit Kids Names
+                            </button>
+                            <button onclick="switchTab('chores')" class="bg-white text-violet-700 px-4 py-2 rounded-2xl text-sm font-bold shadow-md hover:bg-violet-50 transition-transform hover:scale-[1.02]">
+                                <i class="fa-solid fa-star text-yellow-500 mr-2"></i>Chore Store
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kids Scoreboard Grid -->
+                <div>
+                    <h3 class="text-xl font-bold mb-3 flex items-center gap-2 text-slate-700">
+                        <i class="fa-solid fa-award text-yellow-500"></i> Kid Scoreboard
+                    </h3>
+                    <div id="dashboard-kids-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Dynamic kids list -->
+                    </div>
+                </div>
+
+                <!-- Dashboard Summary Cards Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Today's Chores -->
+                    <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-bold flex items-center gap-2">
+                                <i class="fa-solid fa-circle-check text-violet-500"></i> Daily Chores Progress
+                            </h3>
+                            <button onclick="switchTab('chores')" class="text-sm font-bold text-violet-600 hover:underline">View All</button>
+                        </div>
+                        <div id="dash-chores-preview" class="space-y-3 max-h-80 overflow-y-auto pr-1">
+                            <!-- Dynamic summary list -->
+                        </div>
+                    </div>
+
+                    <!-- Upcoming Appointments/Calendar preview -->
+                    <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-bold flex items-center gap-2">
+                                <i class="fa-solid fa-calendar text-pink-500"></i> Next Appointments
+                            </h3>
+                            <button onclick="switchTab('calendar')" class="text-sm font-bold text-pink-600 hover:underline">Full Calendar</button>
+                        </div>
+                        <div id="dash-appointments-preview" class="space-y-3 max-h-80 overflow-y-auto pr-1">
+                            <!-- Dynamic events preview -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Meal Planner Preview Grid -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-bold flex items-center gap-2">
+                            <i class="fa-solid fa-utensils text-orange-500"></i> Today's Menu
+                        </h3>
+                        <button onclick="switchTab('meals')" class="text-sm font-bold text-orange-600 hover:underline">Weekly Plan</button>
+                    </div>
+                    <div id="dash-meals-preview" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- Dynamic meal layout for today -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: CHORES & REWARDS -->
+            <section id="tab-chores" class="tab-content hidden space-y-6">
+                <!-- Tab Header -->
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-bold tracking-wide text-slate-800">✨ Chores & Rewards</h2>
+                        <p class="text-slate-500 text-sm">Do chores, earn points, and unlock cool rewards together!</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="openManageFamilyModal()" class="parent-only hidden bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-2xl text-sm font-bold shadow-md transition-all">
+                            <i class="fa-solid fa-users-gear mr-1"></i> Manage Family
+                        </button>
+                        <button onclick="openChoreModal()" class="parent-only hidden bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded-2xl text-sm font-bold shadow-md transition-all">
+                            <i class="fa-solid fa-plus mr-1"></i> Add Chore
+                        </button>
+                        <button onclick="openRewardModal()" class="parent-only hidden bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-2xl text-sm font-bold shadow-md transition-all">
+                            <i class="fa-solid fa-plus mr-1"></i> Add Reward
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Chores / Points Approval banner for parents -->
+                <div id="parent-approval-bar" class="bg-yellow-50 border border-yellow-200 rounded-2xl p-4 hidden">
+                    <div class="flex justify-between items-center mb-3">
+                        <h4 class="text-sm font-bold text-yellow-800 flex items-center gap-2">
+                            <i class="fa-solid fa-bell-concierge"></i> items Pending Your Approval
+                        </h4>
+                        <span class="text-xs bg-yellow-200 text-yellow-800 px-2 py-0.5 rounded-full font-bold">Parent Mode Only</span>
+                    </div>
+                    
+                    <div id="pending-items-container" class="space-y-3">
+                        <!-- Dynamic combination list of chores and school submissions waiting for validation -->
+                        <div class="space-y-2">
+                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Chores Done:</span>
+                            <div id="pending-chores-list" class="space-y-2"></div>
+                        </div>
+                        <div class="border-t border-yellow-200/60 pt-2 space-y-2">
+                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-1">Homework Proofs to Check:</span>
+                            <div id="pending-school-list" class="space-y-2"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chores and Rewards Grid Panels -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Chore Card Container -->
+                    <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-bold text-slate-700 flex items-center gap-2">
+                                <i class="fa-solid fa-clipboard-list text-violet-500"></i> Daily Family Chores
+                            </h3>
+                            <span class="text-xs font-semibold text-slate-400">Tap to complete</span>
+                        </div>
+                        <div id="chores-board-list" class="space-y-3">
+                            <!-- Dynamic Chores -->
+                        </div>
+                    </div>
+
+                    <!-- Rewards Store Container -->
+                    <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-bold text-slate-700 flex items-center gap-2">
+                                <i class="fa-solid fa-gift text-emerald-500"></i> Rewards Store
+                            </h3>
+                            <span class="text-xs font-semibold text-slate-400">Redeem points here!</span>
+                        </div>
+                        <div id="rewards-store-list" class="space-y-3">
+                            <!-- Dynamic Rewards -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: SCHOOL WORK -->
+            <section id="tab-school" class="tab-content hidden space-y-6">
+                <!-- Tab Header -->
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-bold tracking-wide text-slate-800">🎓 School Work & Homework</h2>
+                        <p class="text-slate-500 text-sm">Stay on top of assignments, books, and science projects!</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <!-- Toggle Views -->
+                        <div class="bg-slate-200 p-1.5 rounded-2xl flex items-center gap-1 shadow-inner">
+                            <button id="school-view-kanban-btn" onclick="setSchoolView('kanban')" class="px-4 py-1.5 rounded-xl text-xs font-bold transition-all bg-white text-slate-800 shadow-sm">
+                                <i class="fa-solid fa-grip-vertical mr-1"></i> Kanban Board
+                            </button>
+                            <button id="school-view-weekly-btn" onclick="setSchoolView('weekly')" class="px-4 py-1.5 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-800">
+                                <i class="fa-solid fa-calendar-week mr-1"></i> Weekly Schedule
+                            </button>
+                        </div>
+
+                        <button onclick="openSchoolModal()" class="parent-only hidden bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-2xl text-sm font-bold shadow-md transition-all">
+                            <i class="fa-solid fa-plus mr-1"></i> Add Homework
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Column Kanban Board View -->
+                <div id="school-kanban-view" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Column 1: Assigned / To Do -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-3xl p-4 flex flex-col h-[600px]">
+                        <div class="flex items-center justify-between mb-3 shrink-0">
+                            <span class="text-slate-700 font-bold flex items-center gap-2 text-sm bg-white border border-slate-200 px-3 py-1 rounded-full shadow-sm">
+                                <span class="w-2.5 h-2.5 rounded-full bg-red-400 animate-pulse"></span> To Do
+                            </span>
+                            <span id="school-todo-count" class="text-xs bg-slate-200 text-slate-600 font-bold px-2 py-0.5 rounded-full">0</span>
+                        </div>
+                        <div id="school-todo-col" class="space-y-3 flex-1 overflow-y-auto pr-1">
+                            <!-- Dynamic Content -->
+                        </div>
+                    </div>
+
+                    <!-- Column 2: In Progress -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-3xl p-4 flex flex-col h-[600px]">
+                        <div class="flex items-center justify-between mb-3 shrink-0">
+                            <span class="text-slate-700 font-bold flex items-center gap-2 text-sm bg-white border border-slate-200 px-3 py-1 rounded-full shadow-sm">
+                                <span class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span> Working On It
+                            </span>
+                            <span id="school-progress-count" class="text-xs bg-slate-200 text-slate-600 font-bold px-2 py-0.5 rounded-full">0</span>
+                        </div>
+                        <div id="school-progress-col" class="space-y-3 flex-1 overflow-y-auto pr-1">
+                            <!-- Dynamic Content -->
+                        </div>
+                    </div>
+
+                    <!-- Column 3: Finished! -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-3xl p-4 flex flex-col h-[600px]">
+                        <div class="flex items-center justify-between mb-3 shrink-0">
+                            <span class="text-slate-700 font-bold flex items-center gap-2 text-sm bg-white border border-slate-200 px-3 py-1 rounded-full shadow-sm">
+                                <span class="w-2.5 h-2.5 rounded-full bg-green-400"></span> Finished 🎉
+                            </span>
+                            <span id="school-done-count" class="text-xs bg-slate-200 text-slate-600 font-bold px-2 py-0.5 rounded-full">0</span>
+                        </div>
+                        <div id="school-done-col" class="space-y-3 flex-1 overflow-y-auto pr-1">
+                            <!-- Dynamic Content -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Column Weekly Calendar View -->
+                <div id="school-weekly-view" class="hidden grid grid-cols-1 md:grid-cols-7 gap-4">
+                    <!-- Dynamic Week Days (Monday to Sunday) -->
+                </div>
+            </section>
+
+            <!-- TAB 4: CALENDAR / SCHEDULE -->
+            <section id="tab-calendar" class="tab-content hidden space-y-6">
+                <!-- Tab Header -->
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-bold tracking-wide text-slate-800">📅 Family Schedule</h2>
+                        <p class="text-slate-500 text-sm">Appointments, sports practice, and music classes all in one place.</p>
+                    </div>
+                    <button onclick="openCalendarModal()" class="parent-only hidden bg-pink-600 hover:bg-pink-700 text-white px-4 py-2 rounded-2xl text-sm font-bold shadow-md transition-all">
+                        <i class="fa-solid fa-plus mr-1"></i> Add Event
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Quick Info Panel -->
+                    <div class="lg:col-span-4 bg-white rounded-3xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between h-fit">
+                        <div>
+                            <h3 class="text-lg font-bold mb-3 flex items-center gap-2 text-slate-700">
+                                <i class="fa-solid fa-bell text-pink-500"></i> Schedule Tip
+                            </h3>
+                            <p class="text-sm text-slate-500 mb-4 leading-relaxed">
+                                Keep the family organized! Toggle filters to see events for each member, or review the comprehensive schedule on the right.
+                            </p>
+                            <!-- Filter buttons -->
+                            <div class="space-y-2">
+                                <button onclick="filterSchedule('all')" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200 flex justify-between items-center">
+                                    <span>Show All Members</span>
+                                    <i class="fa-solid fa-users"></i>
+                                </button>
+                                <div id="schedule-person-filters" class="space-y-1">
+                                    <!-- Dynamic personal filters -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Timeline / Agenda View -->
+                    <div class="lg:col-span-8 bg-white rounded-3xl p-5 shadow-sm border border-slate-200">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-bold text-slate-700">Upcoming Agenda</h3>
+                            <span class="text-xs font-semibold text-slate-400">Ordered by date</span>
+                        </div>
+                        <div id="schedule-timeline" class="space-y-4 max-h-[500px] overflow-y-auto pr-2">
+                            <!-- Dynamic Schedule Items -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: MEAL PLANNER -->
+            <section id="tab-meals" class="tab-content hidden space-y-6">
+                <!-- Tab Header -->
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-bold tracking-wide text-slate-800">🥗 Weekly Meal Planner</h2>
+                        <p class="text-slate-500 text-sm">Plan tasty breakfasts, lunches, and dinners for the week.</p>
+                    </div>
+                    <button onclick="autoAddMealsToGroceries()" class="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-2xl text-sm font-bold shadow-md transition-all">
+                        <i class="fa-solid fa-basket-shopping mr-1"></i> Add All Ingredients to Groceries
+                    </button>
+                </div>
+
+                <!-- Days of the week vertical layout -->
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 overflow-x-auto">
+                    <table class="w-full min-w-[700px] border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-100 text-left">
+                                <th class="py-3 px-4 font-bold text-slate-500 text-sm w-32">Day</th>
+                                <th class="py-3 px-4 font-bold text-slate-500 text-sm">🍳 Breakfast</th>
+                                <th class="py-3 px-4 font-bold text-slate-500 text-sm">🥪 Lunch</th>
+                                <th class="py-3 px-4 font-bold text-slate-500 text-sm">🍲 Dinner</th>
+                            </tr>
+                        </thead>
+                        <tbody id="meal-plan-table-body" class="divide-y divide-slate-100">
+                            <!-- Dynamic days of meals -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- TAB 6: GROCERY LIST -->
+            <section id="tab-groceries" class="tab-content hidden space-y-6">
+                <!-- Tab Header -->
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-bold tracking-wide text-slate-800">🛒 Grocery Shopping List</h2>
+                        <p class="text-slate-500 text-sm">Check items off while shopping, organized beautifully by sections.</p>
+                    </div>
+                    <button onclick="clearCompletedGroceries()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2 rounded-2xl text-sm font-bold transition-all">
+                        <i class="fa-solid fa-trash-can mr-1"></i> Clear Bought Items
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Quick Add Panel -->
+                    <div class="lg:col-span-4 bg-white rounded-3xl p-5 shadow-sm border border-slate-200 h-fit">
+                        <h3 class="text-lg font-bold mb-4 flex items-center gap-2 text-slate-700">
+                            <i class="fa-solid fa-cart-plus text-emerald-500"></i> Quick Add Item
+                        </h3>
+                        <form id="add-grocery-form" onsubmit="handleNewGrocery(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">Item Name</label>
+                                <input id="grocery-input-name" type="text" placeholder="e.g. Organic Strawberries" required class="w-full px-4 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 mb-1">Quantity</label>
+                                    <input id="grocery-input-qty" type="text" placeholder="e.g. 2 packs" class="w-full px-4 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 mb-1">Category</label>
+                                    <select id="grocery-input-category" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50">
+                                        <option value="Produce">🥬 Produce</option>
+                                        <option value="Dairy & Fridge">🥛 Dairy / Cold</option>
+                                        <option value="Bakery & Bread">🍞 Bakery</option>
+                                        <option value="Pantry & Dry Goods">🍝 Pantry</option>
+                                        <option value="Snacks & Sweets">🍿 Snacks</option>
+                                        <option value="Meat & Seafood">🥩 Meat</option>
+                                        <option value="Other">❓ Miscellaneous</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-4 rounded-xl shadow-md transition-all text-sm flex justify-center items-center gap-2">
+                                <i class="fa-solid fa-plus"></i> Add to List
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Main Groceries Grid Categorized -->
+                    <div class="lg:col-span-8 bg-white rounded-3xl p-5 shadow-sm border border-slate-200">
+                        <h3 class="text-lg font-bold mb-4 text-slate-700">Shopping Cart View</h3>
+                        <div id="groceries-container" class="space-y-6">
+                            <!-- Dynamic Categorized Groceries lists -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 1. PARENT PASSCODE MODAL -->
+    <div id="parent-passcode-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+        <div class="bg-white w-[90%] max-w-sm rounded-3xl p-6 shadow-2xl border border-slate-100 transform transition-all relative">
+            <button onclick="closeParentPasscodeModal()" class="absolute right-4 top-4 text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-circle-xmark text-xl"></i>
+            </button>
+            <div class="text-center space-y-3">
+                <div class="mx-auto w-14 h-14 bg-violet-100 text-violet-600 rounded-full flex items-center justify-center">
+                    <i class="fa-solid fa-shield-halved text-2xl animate-bounce"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold">Verify Parents</h3>
+                    <p class="text-xs text-slate-400">Enter simple code to lock/unlock parenting dashboards</p>
+                </div>
+                <div class="py-2">
+                    <input id="parent-pin-input" type="password" maxlength="4" placeholder="••••" class="w-28 text-center text-2xl tracking-[1em] py-2 px-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 font-bold bg-slate-50">
+                    <p class="text-[10px] text-slate-400 mt-2">Default PIN code is <span class="font-bold text-violet-500">1234</span></p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="closeParentPasscodeModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 rounded-xl text-sm">Cancel</button>
+                    <button onclick="submitParentPin()" class="flex-1 bg-violet-600 hover:bg-violet-700 text-white font-bold py-2 rounded-xl text-sm">Unlock</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. ADD CHORE MODAL -->
+    <div id="add-chore-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+        <div class="bg-white w-[90%] max-w-md rounded-3xl p-6 shadow-2xl border border-slate-100 relative">
+            <button onclick="closeChoreModal()" class="absolute right-4 top-4 text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-circle-xmark text-xl"></i>
+            </button>
+            <h3 class="text-xl font-bold mb-4 text-slate-700">Add New Chore</h3>
+            <form id="new-chore-form" onsubmit="handleNewChore(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Chore Title</label>
+                    <input id="chore-title" type="text" placeholder="e.g. Empty the Dishwasher" required class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 bg-slate-50">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Points Reward</label>
+                        <input id="chore-points" type="number" placeholder="20" required min="5" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 bg-slate-50">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Assigned Kid(s)</label>
+                        <div id="chore-assignees-container" class="space-y-1.5 max-h-24 overflow-y-auto border border-slate-200 rounded-xl p-2 bg-slate-50">
+                            <!-- Dynamic loading checkboxes -->
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Repeats</label>
+                    <select id="chore-repeats" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-500 bg-slate-50">
+                        <option value="Daily">Daily</option>
+                        <option value="Weekly">Weekly</option>
+                        <option value="Once">Once</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full bg-violet-600 hover:bg-violet-700 text-white font-bold py-2.5 rounded-xl shadow-md transition-all">Add Chore</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. ADD REWARD MODAL -->
+    <div id="add-reward-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+        <div class="bg-white w-[90%] max-w-md rounded-3xl p-6 shadow-2xl border border-slate-100 relative">
+            <button onclick="closeRewardModal()" class="absolute right-4 top-4 text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-circle-xmark text-xl"></i>
+            </button>
+            <h3 class="text-xl font-bold mb-4 text-slate-700">Add New Shop Item</h3>
+            <form id="new-reward-form" onsubmit="handleNewReward(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Reward Name</label>
+                    <input id="reward-title" type="text" placeholder="e.g. Saturday Ice Cream Treat" required class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Points Needed</label>
+                        <input id="reward-cost" type="number" placeholder="100" required min="10" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Icon Category</label>
+                        <select id="reward-icon" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50">
+                            <option value="fa-gamepad">🎮 Gaming</option>
+                            <option value="fa-ice-cream">🍦 Sweets</option>
+                            <option value="fa-film">🎬 Screen Time</option>
+                            <option value="fa-piggy-bank">💵 Allowance</option>
+                            <option value="fa-baseball">🏀 Sports / Outdoor</option>
+                            <option value="fa-gift">🎁 Generic Toy</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl shadow-md transition-all">Add Reward</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. ADD SCHOOL WORK MODAL -->
+    <div id="add-school-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+        <div class="bg-white w-[90%] max-w-md rounded-3xl p-6 shadow-2xl border border-slate-100 relative">
+            <button onclick="closeSchoolModal()" class="absolute right-4 top-4 text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-circle-xmark text-xl"></i>
+            </button>
+            <h3 class="text-xl font-bold mb-4 text-slate-700">Add School Homework</h3>
+            <form id="new-school-form" onsubmit="handleNewSchoolWork(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Assignment / Project Name</label>
+                    <input id="school-title" type="text" placeholder="e.g. Read chapters 4-5 & write log" required class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Subject</label>
+                        <select id="school-subject" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50">
+                            <option value="Math">🔢 Math</option>
+                            <option value="Reading">📚 Reading</option>
+                            <option value="Science">🧪 Science</option>
+                            <option value="History">🌍 Social Studies</option>
+                            <option value="Art">🎨 Art & Music</option>
+                            <option value="Other">📝 Other</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Assign to Student</label>
+                        <select id="school-student" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50">
+                            <!-- Dynamic Kids -->
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Due Date</label>
+                        <input id="school-date" type="date" required class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Points Reward</label>
+                        <input id="school-points-input" type="number" value="15" min="5" required class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl shadow-md transition-all">Add Task</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 5. ADD CALENDAR EVENT MODAL -->
+    <div id="add-calendar-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+        <div class="bg-white w-[90%] max-w-md rounded-3xl p-6 shadow-2xl border border-slate-100 relative">
+            <button onclick="closeCalendarModal()" class="absolute right-4 top-4 text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-circle-xmark text-xl"></i>
+            </button>
+            <h3 class="text-xl font-bold mb-4 text-slate-700">Add Calendar Event</h3>
+            <form id="new-calendar-form" onsubmit="handleNewEvent(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Event Name</label>
+                    <input id="event-title" type="text" placeholder="e.g. Liam's Soccer Match" required class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 bg-slate-50">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Date</label>
+                        <input id="event-date" type="date" required class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 bg-slate-50">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Time</label>
+                        <input id="event-time" type="time" required class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 bg-slate-50">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Who is it for?</label>
+                    <select id="event-person" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-500 bg-slate-50">
+                        <option value="Family">👨‍👩‍👧‍👦 Family (All)</option>
+                        <!-- Dynamic Kids loading option -->
+                    </select>
+                </div>
+                <button type="submit" class="w-full bg-pink-600 hover:bg-pink-700 text-white font-bold py-2.5 rounded-xl shadow-md transition-all">Add Event</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 6. MEAL EDIT MODAL -->
+    <div id="meal-edit-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+        <div class="bg-white w-[90%] max-w-md rounded-3xl p-6 shadow-2xl border border-slate-100 relative">
+            <button onclick="closeMealEditModal()" class="absolute right-4 top-4 text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-circle-xmark text-xl"></i>
+            </button>
+            <h3 class="text-xl font-bold mb-4 text-slate-700">Edit Meal Details</h3>
+            <form id="edit-meal-form" onsubmit="handleMealEditSave(event)" class="space-y-4">
+                <input type="hidden" id="edit-meal-day">
+                <input type="hidden" id="edit-meal-type">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1" id="edit-meal-label">Meal Option Name</label>
+                    <input id="edit-meal-input-name" type="text" placeholder="e.g. Scrambled Eggs with Fruit" required class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 bg-slate-50">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Groceries Needed (Comma separated items)</label>
+                    <textarea id="edit-meal-input-items" placeholder="Eggs, Strawberries, Bananas" rows="3" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 bg-slate-50 text-sm"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-2.5 rounded-xl shadow-md transition-all">Save Meal Plan</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 7. MANAGE FAMILY MODAL -->
+    <div id="manage-family-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+        <div class="bg-white w-[90%] max-w-lg rounded-3xl p-6 shadow-2xl border border-slate-100 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeManageFamilyModal()" class="absolute right-4 top-4 text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-circle-xmark text-xl"></i>
+            </button>
+            <h3 class="text-xl font-bold mb-4 text-slate-700">Manage Family Members</h3>
+            
+            <div class="space-y-3 mb-6">
+                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Current Family Members</h4>
+                <div id="family-members-list" class="space-y-2">
+                    <!-- Dynamic List of Kids with actions -->
+                </div>
+            </div>
+
+            <div class="border-t border-slate-100 pt-4">
+                <h4 id="family-form-title" class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Add New Member</h4>
+                <form id="family-member-form" onsubmit="handleFamilySave(event)" class="space-y-4">
+                    <input type="hidden" id="family-member-id">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">Name</label>
+                            <input id="family-input-name" type="text" placeholder="e.g. Liam" required class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">Emoji Avatar</label>
+                            <select id="family-input-avatar" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50">
+                                <option value="🦁">🦁 Lion</option>
+                                <option value="🐱">🐱 Cat</option>
+                                <option value="🦊">🦊 Fox</option>
+                                <option value="🐼">🐼 Panda</option>
+                                <option value="🐨">🐨 Koala</option>
+                                <option value="🐰">🐰 Rabbit</option>
+                                <option value="🦄">🦄 Unicorn</option>
+                                <option value="🦖">🦖 Dino</option>
+                                <option value="🐸">🐸 Frog</option>
+                                <option value="🐒">🐒 Monkey</option>
+                                <option value="⭐">⭐ Star</option>
+                                <option value="⚡">⚡ Lightning</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">Color Theme</label>
+                            <select id="family-input-color" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50">
+                                <option value="text-violet-500 bg-violet-100 border-violet-200">Purple</option>
+                                <option value="text-pink-500 bg-pink-100 border-pink-200">Pink</option>
+                                <option value="text-orange-500 bg-orange-100 border-orange-200">Orange</option>
+                                <option value="text-blue-500 bg-blue-100 border-blue-200">Blue</option>
+                                <option value="text-emerald-500 bg-emerald-100 border-emerald-200">Green</option>
+                                <option value="text-amber-500 bg-amber-100 border-amber-200">Yellow</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">Starting Points</label>
+                            <input id="family-input-points" type="number" value="100" min="0" required class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50">
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="resetFamilyForm()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 rounded-xl text-xs">Clear Form</button>
+                        <button type="submit" id="family-submit-btn" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded-xl text-xs">Add Member</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 8. SUBMIT HOMEWORK PROOF MODAL -->
+    <div id="submit-homework-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+        <div class="bg-white w-[90%] max-w-md rounded-3xl p-6 shadow-2xl border border-slate-100 relative">
+            <button onclick="closeSubmitHomeworkModal()" class="absolute right-4 top-4 text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-circle-xmark text-xl"></i>
+            </button>
+            <h3 class="text-xl font-bold mb-2 text-slate-700">Submit Homework Proof</h3>
+            <p class="text-xs text-slate-500 mb-4">You're submitting proof for: <span id="submit-homework-title" class="font-extrabold text-blue-600">Task</span></p>
+            
+            <form id="submit-homework-form" onsubmit="handleHomeworkSubmission(event)" class="space-y-4">
+                <input type="hidden" id="submit-homework-id">
+                
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Upload Photo Proof</label>
+                    <div class="border-2 border-dashed border-slate-200 hover:border-blue-400 rounded-2xl p-4 text-center cursor-pointer transition-all bg-slate-50 relative flex flex-col items-center justify-center">
+                        <input id="homework-proof-file" type="file" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer" onchange="previewHomeworkProof(event)">
+                        <div id="proof-upload-placeholder" class="space-y-1">
+                            <i class="fa-solid fa-camera text-3xl text-slate-400"></i>
+                            <p class="text-xs text-slate-500 font-bold">Tap to snap/select photo proof</p>
+                            <p class="text-[10px] text-slate-400">Upload assignment picture (max 1.5MB recommended)</p>
+                        </div>
+                        <img id="proof-preview-img" class="hidden max-h-48 rounded-xl object-contain shadow-sm border border-slate-200 mt-2">
+                    </div>
+                </div>
+
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeSubmitHomeworkModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 rounded-xl text-sm">Cancel</button>
+                    <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 rounded-xl text-sm flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Submit Completed Work
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 9. PARENT PREVIEW PROOF MODAL -->
+    <div id="parent-preview-proof-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+        <div class="bg-white w-[90%] max-w-lg rounded-3xl p-6 shadow-2xl border border-slate-100 relative">
+            <button onclick="closeParentPreviewProofModal()" class="absolute right-4 top-4 text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-circle-xmark text-xl"></i>
+            </button>
+            <h3 class="text-xl font-bold text-slate-700 mb-1">Homework Proof Approval</h3>
+            <p id="parent-preview-details" class="text-xs text-slate-500 mb-4"></p>
+            
+            <div class="bg-slate-100 rounded-2xl p-2 border border-slate-200 flex items-center justify-center min-h-[250px] max-h-[400px] mb-4 overflow-hidden">
+                <img id="parent-preview-img" class="max-w-full max-h-[380px] rounded-xl object-contain shadow-sm" src="" alt="Homework proof preview">
+            </div>
+
+            <div class="flex gap-2">
+                <button onclick="rejectSchoolWorkProof()" class="flex-1 bg-red-100 hover:bg-red-200 text-red-600 font-bold py-2.5 rounded-xl text-sm">
+                    Needs Work (Reject)
+                </button>
+                <button onclick="approveSchoolWorkProof()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-circle-check"></i> Approve & Issue Coins!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Core Application State ---
+        let state = {
+            parentMode: false,
+            activeTab: 'dashboard',
+            schoolView: 'kanban', // 'kanban' or 'weekly'
+            kids: [
+                { id: 'kid-liam', name: 'Liam', points: 120, avatar: '🦁', color: 'text-violet-500 bg-violet-100 border-violet-200' },
+                { id: 'kid-chloe', name: 'Chloe', points: 95, avatar: '🐱', color: 'text-pink-500 bg-pink-100 border-pink-200' },
+                { id: 'kid-ethan', name: 'Ethan', points: 150, avatar: '🦊', color: 'text-orange-500 bg-orange-100 border-orange-200' }
+            ],
+            chores: [
+                { id: 'chore-1', title: 'Make your bed 🛏️', points: 10, assignees: ['kid-liam'], repeats: 'Daily', statusMap: { 'kid-liam': 'open' } },
+                { id: 'chore-2', title: 'Feed the furry pets 🐱', points: 15, assignees: ['kid-chloe'], repeats: 'Daily', statusMap: { 'kid-chloe': 'approved' } },
+                { id: 'chore-3', title: 'Empty the kitchen dishwasher 🍽️', points: 20, assignees: ['kid-ethan', 'kid-liam'], repeats: 'Daily', statusMap: { 'kid-ethan': 'open', 'kid-liam': 'open' } },
+                { id: 'chore-4', title: 'Sort and fold your clean laundry 👕', points: 30, assignees: ['kid-chloe'], repeats: 'Weekly', statusMap: { 'kid-chloe': 'pending' } },
+                { id: 'chore-5', title: 'Sweep the kitchen floor 🧹', points: 15, assignees: ['kid-liam', 'kid-ethan'], repeats: 'Weekly', statusMap: { 'kid-liam': 'open', 'kid-ethan': 'pending' } }
+            ],
+            rewards: [
+                { id: 'reward-1', title: '30 Minutes Video Game Time', cost: 40, icon: 'fa-gamepad' },
+                { id: 'reward-2', title: 'Ice Cream Dessert Trip', cost: 100, icon: 'fa-ice-cream' },
+                { id: 'reward-3', title: 'Watch a Family Movie of Choice', cost: 80, icon: 'fa-film' },
+                { id: 'reward-4', title: 'Select Next Outing Activity', cost: 150, icon: 'fa-gift' }
+            ],
+            schoolWork: [
+                { id: 'school-1', title: 'Math Worksheet: Fractions Practice', subject: 'Math', assignee: 'kid-liam', dueDate: '2026-06-18', status: 'todo', points: 15, imageProof: null },
+                { id: 'school-2', title: 'Read Science Chapter 3 & Homework Qs', subject: 'Science', assignee: 'kid-chloe', dueDate: '2026-06-17', status: 'progress', points: 20, imageProof: null },
+                { id: 'school-3', title: 'Art Project: Paint a canvas scene', subject: 'Art', assignee: 'kid-ethan', dueDate: '2026-06-19', status: 'todo', points: 25, imageProof: null },
+                { id: 'school-4', title: 'History Quiz Prep: States and Capitals', subject: 'History', assignee: 'kid-liam', dueDate: '2026-06-16', status: 'done', points: 15, imageProof: null }
+            ],
+            schedule: [
+                { id: 'event-1', title: '⚽ Liam Soccer Game Practice', date: '2026-06-16', time: '17:30', person: 'kid-liam' },
+                { id: 'event-2', title: '🦷 Dentist checkup appointment', date: '2026-06-17', time: '14:00', person: 'Family' },
+                { id: 'event-3', title: '🎹 Chloe Piano Recital Lessons', date: '2026-06-18', time: '16:00', person: 'kid-chloe' },
+                { id: 'event-4', title: '📦 Package Delivery Scheduled', date: '2026-06-19', time: '09:00', person: 'Family' }
+            ],
+            meals: {
+                Monday: { Breakfast: 'Oatmeal & Bananas', Lunch: 'Turkey Cheese Wrap', Dinner: 'Homemade Tacos', ingredients: 'Ground beef, Taco shells, Shredded cheese, Tortillas, Turkey slice' },
+                Tuesday: { Breakfast: 'Waffles & Strawberries', Lunch: 'Pasta Salad bowl', Dinner: 'Grilled Lemon Chicken', ingredients: 'Chicken breasts, Lemons, Pasta, Strawberries' },
+                Wednesday: { Breakfast: 'Scrambled Eggs & Toast', Lunch: 'Peanut Butter Sandwich', Dinner: 'Spaghetti and Marinara', ingredients: 'Pasta, Marinara sauce, Bread, Eggs' },
+                Thursday: { Breakfast: 'Greek Yogurt Parfait', Lunch: 'Ham & Veggie Sub', Dinner: 'Slow Cooker Pot Roast', ingredients: 'Beef roast, Carrots, Potatoes, Greek Yogurt' },
+                Friday: { Breakfast: 'Cereal & Berries', Lunch: 'Quesadillas & Salsa', Dinner: 'Friday Night Pizza Party', ingredients: 'Pizza dough, Mozzarella, Pizza sauce, Pepperoni' },
+                Saturday: { Breakfast: 'Pancake Extravaganza', Lunch: 'Burger BBQ', Dinner: 'Leftovers Night', ingredients: 'Pancake mix, Maple syrup, Burger patties, Buns' },
+                Sunday: { Breakfast: 'Egg Muffins', Lunch: 'Grilled Cheese Tomato Soup', Dinner: 'Stir Fry Vegetables & Rice', ingredients: 'Rice, Broccoli, Bell peppers, Soy sauce, Tomato soup' }
+            },
+            groceries: [
+                { id: 'groc-1', name: 'Gallon Milk', quantity: '2 bottles', category: 'Dairy & Fridge', checked: false },
+                { id: 'groc-2', name: 'Fresh Strawberries', quantity: '2 boxes', category: 'Produce', checked: false },
+                { id: 'groc-3', name: 'Whole Wheat Bread', quantity: '1 loaf', category: 'Bakery & Bread', checked: true },
+                { id: 'groc-4', name: 'Pasta Noodles', quantity: '3 boxes', category: 'Pantry & Dry Goods', checked: false },
+                { id: 'groc-5', name: 'Chocolate Chips', quantity: '1 bag', category: 'Snacks & Sweets', checked: false }
+            ],
+            scheduleFilter: 'all',
+            currentSelectedHomeworkId: null, // used for active proof modals
+            currentTempProofBase64: null // temporary cache for FileReader
+        };
+
+        // --- Persistent Data Management ---
+        function saveState() {
+            try {
+                localStorage.setItem('famzone_persisted_state', JSON.stringify(state));
+            } catch (e) {
+                console.error("Local storage saving error:", e);
+            }
+        }
+
+        function loadState() {
+            try {
+                const stored = localStorage.getItem('famzone_persisted_state');
+                if (stored) {
+                    const parsed = JSON.parse(stored);
+                    state = { ...state, ...parsed };
+                }
+            } catch (e) {
+                console.error("Local storage loading error:", e);
+            }
+        }
+
+        // --- STREAMING_CHUNK: Web Audio API & Animations ---
+        function playChime(isPositive = true) {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContext) return;
+                const ctx = new AudioContext();
+                
+                const playTone = (freq, type, duration, delay) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+                    gain.gain.setValueAtTime(0.1, ctx.currentTime + delay);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + delay + duration);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + delay);
+                    osc.stop(ctx.currentTime + delay + duration);
+                };
+
+                if (isPositive) {
+                    playTone(523.25, 'sine', 0.15, 0); // C5
+                    playTone(659.25, 'sine', 0.15, 0.08); // E5
+                    playTone(783.99, 'sine', 0.3, 0.16); // G5
+                } else {
+                    playTone(392.00, 'triangle', 0.2, 0); // G4
+                    playTone(349.23, 'triangle', 0.3, 0.15); // F4
+                }
+            } catch (e) {
+                console.log("Audio feedback error or blocked:", e);
+            }
+        }
+
+        function triggerConfetti() {
+            const container = document.getElementById('confetti-container');
+            const colors = ['#8B5CF6', '#EC4899', '#3B82F6', '#10B981', '#F59E0B', '#F97316'];
+            
+            for (let i = 0; i < 60; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.transform = `scale(${Math.random() * 0.7 + 0.5})`;
+                confetti.style.animationDelay = Math.random() * 0.8 + 's';
+                confetti.style.animationDuration = Math.random() * 1.5 + 1 + 's';
+                container.appendChild(confetti);
+                
+                // Cleanup confetti
+                setTimeout(() => confetti.remove(), 2500);
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let colorClasses = "bg-emerald-500 text-white";
+            let icon = "fa-circle-check";
+            
+            if (type === 'error') {
+                colorClasses = "bg-red-500 text-white";
+                icon = "fa-triangle-exclamation";
+            } else if (type === 'info') {
+                colorClasses = "bg-blue-500 text-white";
+                icon = "fa-circle-info";
+            }
+            
+            toast.className = `${colorClasses} py-3 px-5 rounded-2xl shadow-lg text-sm font-bold flex items-center gap-3 transition-all transform duration-300 translate-y-2 opacity-0 shrink-0`;
+            toast.innerHTML = `<i class="fa-solid ${icon} text-lg"></i> <span>${message}</span>`;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // --- STREAMING_CHUNK: Navigation & Tab Switching ---
+        function switchTab(tabName) {
+            state.activeTab = tabName;
+            
+            document.querySelectorAll('.nav-tab').forEach(el => {
+                el.classList.remove('active-tab', 'text-violet-600', 'bg-violet-50');
+                el.classList.add('text-slate-500');
+            });
+            
+            const navTabs = document.querySelectorAll('.nav-tab');
+            navTabs.forEach(el => {
+                const elOnclickText = el.getAttribute('onclick');
+                if (elOnclickText && elOnclickText.includes(tabName)) {
+                    el.classList.add('active-tab', 'text-violet-600', 'bg-violet-50');
+                    el.classList.remove('text-slate-500');
+                }
+            });
+
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            renderCurrentTab();
+        }
+
+        // --- Parent Mode Authorization ---
+        function toggleParentMode() {
+            if (state.parentMode) {
+                state.parentMode = false;
+                showToast("Parent Mode Locked! Welcome, Kids Mode.", "info");
+                playChime(false);
+                updateParentModeUI();
+            } else {
+                document.getElementById('parent-pin-input').value = '';
+                document.getElementById('parent-passcode-modal').classList.remove('hidden');
+                document.getElementById('parent-pin-input').focus();
+            }
+        }
+
+        function closeParentPasscodeModal() {
+            document.getElementById('parent-passcode-modal').classList.add('hidden');
+        }
+
+        function submitParentPin() {
+            const inputVal = document.getElementById('parent-pin-input').value;
+            if (inputVal === '1234') {
+                state.parentMode = true;
+                closeParentPasscodeModal();
+                showToast("Parent Mode Unlocked!", "success");
+                playChime(true);
+                updateParentModeUI();
+            } else {
+                showToast("Incorrect PIN. Try default code 1234!", "error");
+                playChime(false);
+                document.getElementById('parent-pin-input').value = '';
+            }
+        }
+
+        function updateParentModeUI() {
+            const btn = document.getElementById('parent-mode-btn');
+            const icon = document.getElementById('parent-mode-icon');
+            const text = document.getElementById('parent-mode-text');
+            const indicator = document.getElementById('status-dot');
+            const indicatorText = document.getElementById('status-text');
+
+            if (state.parentMode) {
+                btn.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold shadow-sm transition-all duration-200 border border-violet-200 bg-violet-100 text-violet-700 hover:bg-violet-200";
+                icon.className = "fa-solid fa-unlock text-violet-600";
+                text.innerText = "Lock Parent Area";
+                indicator.className = "w-2.5 h-2.5 rounded-full bg-violet-500 animate-pulse";
+                indicatorText.innerText = "Parent Console";
+                
+                document.querySelectorAll('.parent-only').forEach(el => el.classList.remove('hidden'));
+                document.getElementById('parent-approval-bar').classList.remove('hidden');
+            } else {
+                btn.className = "flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold shadow-sm transition-all duration-200 border border-slate-200 bg-white text-slate-700 hover:bg-slate-50";
+                icon.className = "fa-solid fa-lock text-violet-500";
+                text.innerText = "Parent Area";
+                indicator.className = "w-2.5 h-2.5 rounded-full bg-slate-300";
+                indicatorText.innerText = "Kids Dashboard";
+                
+                document.querySelectorAll('.parent-only').forEach(el => el.classList.add('hidden'));
+                document.getElementById('parent-approval-bar').classList.add('hidden');
+            }
+            renderCurrentTab();
+        }
+
+        // --- Schoolwork Toggle (Kanban vs Weekly) ---
+        function setSchoolView(viewMode) {
+            state.schoolView = viewMode;
+            
+            const kanbanBtn = document.getElementById('school-view-kanban-btn');
+            const weeklyBtn = document.getElementById('school-view-weekly-btn');
+            const kanbanView = document.getElementById('school-kanban-view');
+            const weeklyView = document.getElementById('school-weekly-view');
+
+            if (viewMode === 'kanban') {
+                kanbanBtn.className = "px-4 py-1.5 rounded-xl text-xs font-bold transition-all bg-white text-slate-800 shadow-sm";
+                weeklyBtn.className = "px-4 py-1.5 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-800";
+                kanbanView.classList.remove('hidden');
+                weeklyView.classList.add('hidden');
+            } else {
+                weeklyBtn.className = "px-4 py-1.5 rounded-xl text-xs font-bold transition-all bg-white text-slate-800 shadow-sm";
+                kanbanBtn.className = "px-4 py-1.5 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-800";
+                kanbanView.classList.add('hidden');
+                weeklyView.classList.remove('hidden');
+            }
+            saveState();
+            renderCurrentTab();
+        }
+
+        // --- Helper Helpers ---
+        function getKid(kidId) {
+            return state.kids.find(k => k.id === kidId) || { name: 'Family', avatar: '🏡', color: 'text-slate-600 bg-slate-100 border-slate-200' };
+        }
+
+        function renderHeaderKidsAvatars() {
+            const container = document.getElementById('header-kids-avatars');
+            if (container) {
+                container.innerHTML = state.kids.map(kid => `
+                    <div class="w-6 h-6 rounded-full border-2 border-white flex items-center justify-center text-xs shadow-sm bg-slate-200" title="${kid.name}: ${kid.points} points">
+                        ${kid.avatar}
+                    </div>
+                `).join('');
+            }
+        }
+
+        // --- STREAMING_CHUNK: Rendering Dashboard View with Multi-Kid Chores ---
+        function renderDashboard() {
+            const scoreGrid = document.getElementById('dashboard-kids-grid');
+            if (state.kids.length === 0) {
+                scoreGrid.innerHTML = `<p class="col-span-3 text-center py-6 text-slate-400 font-semibold">No family members registered. Enter Parent Mode to add them!</p>`;
+            } else {
+                scoreGrid.innerHTML = state.kids.map(kid => `
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 flex items-center justify-between shadow-sm relative overflow-hidden group hover:shadow-md transition-all">
+                        <div class="absolute right-0 bottom-0 opacity-10 group-hover:scale-125 transition-transform duration-300 pointer-events-none">
+                            <span class="text-7xl select-none">${kid.avatar}</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl text-2xl flex items-center justify-center ${kid.color}">
+                                ${kid.avatar}
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg text-slate-800">${kid.name}</h4>
+                                <p class="text-xs text-slate-400 font-medium">Chore Buddy</p>
+                            </div>
+                        </div>
+                        <div class="text-right z-10">
+                            <div class="text-2xl font-black text-amber-500">${kid.points}</div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Coins</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Chores progress (calculating across multi-kid statuses)
+            const chorePreview = document.getElementById('dash-chores-preview');
+            const pendingChoresCount = state.chores.reduce((acc, c) => {
+                if (c.statusMap) {
+                    acc += Object.values(c.statusMap).filter(v => v === 'pending').length;
+                }
+                return acc;
+            }, 0);
+            const pendingSchoolCount = state.schoolWork.filter(s => s.status === 'pending').length;
+            
+            let choresListHTML = '';
+            if (state.parentMode && (pendingChoresCount > 0 || pendingSchoolCount > 0)) {
+                choresListHTML += `
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex justify-between items-center mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="animate-ping w-2 h-2 rounded-full bg-amber-500"></span>
+                            <p class="text-xs font-bold text-amber-800">
+                                ${pendingChoresCount > 0 ? `${pendingChoresCount} chores` : ''} 
+                                ${pendingChoresCount > 0 && pendingSchoolCount > 0 ? ' & ' : ''} 
+                                ${pendingSchoolCount > 0 ? `${pendingSchoolCount} homework items` : ''} 
+                                pending review!
+                            </p>
+                        </div>
+                        <button onclick="switchTab('chores')" class="text-xs font-black text-amber-600 bg-amber-100 px-3 py-1 rounded-lg hover:bg-amber-200">Review</button>
+                    </div>
+                `;
+            }
+
+            // Compile flat list of multi-assigned chore duties
+            const activeDailyChores = [];
+            state.chores.forEach(chore => {
+                const assignees = chore.assignees || [];
+                assignees.forEach(kidId => {
+                    const status = chore.statusMap ? chore.statusMap[kidId] : 'open';
+                    if (chore.repeats === 'Daily' || status === 'open') {
+                        activeDailyChores.push({ chore, kidId, status });
+                    }
+                });
+            });
+
+            if (activeDailyChores.length === 0) {
+                choresListHTML += `<p class="text-center py-6 text-slate-400 text-sm font-medium">All clean and clear today! ✨</p>`;
+            } else {
+                choresListHTML += activeDailyChores.slice(0, 4).map(({ chore, kidId, status }) => {
+                    const kid = getKid(kidId);
+                    const isDone = status === 'approved' || status === 'pending';
+                    const labelClass = isDone ? 'line-through text-slate-400 font-medium' : 'text-slate-700 font-bold';
+                    return `
+                        <div class="flex items-center justify-between p-3 bg-slate-50 hover:bg-slate-100 rounded-xl border border-slate-150">
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs py-0.5 px-2 bg-slate-200 text-slate-600 rounded-lg font-bold">
+                                    +${chore.points}
+                                </span>
+                                <span class="${labelClass} text-sm">${chore.title}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs bg-slate-100 text-slate-500 py-0.5 px-2 rounded-md font-bold">${kid.name}</span>
+                                ${isDone ? 
+                                    `<span class="text-emerald-500 text-xs font-bold flex items-center gap-1"><i class="fa-solid fa-circle-check"></i> ${status === 'approved' ? 'Approved' : 'Pending'}</span>` : 
+                                    `<button onclick="submitChoreForApproval('${chore.id}', '${kidId}')" class="text-xs bg-violet-600 hover:bg-violet-700 text-white font-bold py-1 px-2.5 rounded-lg">Complete</button>`
+                                }
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            chorePreview.innerHTML = choresListHTML;
+
+            // Calendar / events preview
+            const appointmentsPreview = document.getElementById('dash-appointments-preview');
+            const nowStr = new Date().toISOString().split('T')[0];
+            const sortedEvents = [...state.schedule].sort((a,b) => new Date(a.date) - new Date(b.date));
+            const upcomingEvents = sortedEvents.filter(e => e.date >= nowStr).slice(0, 4);
+
+            if (upcomingEvents.length === 0) {
+                appointmentsPreview.innerHTML = `<p class="text-center py-6 text-slate-400 text-sm font-medium">No upcoming appointments! 🏖️</p>`;
+            } else {
+                appointmentsPreview.innerHTML = upcomingEvents.map(ev => {
+                    const person = ev.person === 'Family' ? { name: 'All', color: 'bg-emerald-100 text-emerald-800' } : getKid(ev.person);
+                    const badgeColor = ev.person === 'Family' ? 'bg-slate-100 text-slate-700' : `${person.color}`;
+                    return `
+                        <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl border border-slate-150">
+                            <div class="flex-shrink-0 text-center py-1 px-2 bg-pink-50 border border-pink-100 text-pink-600 rounded-lg">
+                                <span class="block text-xs font-extrabold leading-none">${ev.time}</span>
+                                <span class="block text-[8px] font-bold uppercase mt-0.5">${formatSimpleDate(ev.date, true)}</span>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <h4 class="text-sm font-bold text-slate-700 truncate">${ev.title}</h4>
+                            </div>
+                            <span class="text-[10px] py-0.5 px-2 rounded-lg font-extrabold ${badgeColor}">${person.name}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Meals layout preview
+            const mealsPreview = document.getElementById('dash-meals-preview');
+            const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const todayName = weekdays[new Date().getDay()];
+            const todayMeals = state.meals[todayName] || { Breakfast: 'No Plan', Lunch: 'No Plan', Dinner: 'No Plan' };
+
+            mealsPreview.innerHTML = `
+                <div class="bg-orange-50/50 p-4 border border-orange-100 rounded-2xl">
+                    <span class="text-[10px] uppercase font-bold text-orange-600 tracking-wider">🍳 Breakfast Option</span>
+                    <p class="font-bold text-slate-700 mt-1">${todayMeals.Breakfast || 'None Scheduled'}</p>
+                </div>
+                <div class="bg-orange-50/50 p-4 border border-orange-100 rounded-2xl">
+                    <span class="text-[10px] uppercase font-bold text-orange-600 tracking-wider">🥪 Lunch Option</span>
+                    <p class="font-bold text-slate-700 mt-1">${todayMeals.Lunch || 'None Scheduled'}</p>
+                </div>
+                <div class="bg-orange-50/50 p-4 border border-orange-100 rounded-2xl">
+                    <span class="text-[10px] uppercase font-bold text-orange-600 tracking-wider">🍲 Dinner Option</span>
+                    <p class="font-bold text-slate-700 mt-1">${todayMeals.Dinner || 'None Scheduled'}</p>
+                </div>
+            `;
+        }
+
+        // --- STREAMING_CHUNK: Rendering Chores & Rewards with Multi-Kid Approvals ---
+        function renderChoresAndRewards() {
+            const pendingBar = document.getElementById('parent-approval-bar');
+            const pendingChoresList = document.getElementById('pending-chores-list');
+            const pendingSchoolList = document.getElementById('pending-school-list');
+
+            // Find all chores with any pending statuses
+            const pendingChoreItems = [];
+            state.chores.forEach(c => {
+                if (c.statusMap) {
+                    Object.keys(c.statusMap).forEach(kidId => {
+                        if (c.statusMap[kidId] === 'pending') {
+                            pendingChoreItems.push({ chore: c, kidId: kidId });
+                        }
+                    });
+                }
+            });
+
+            const pendingSchoolItems = state.schoolWork.filter(s => s.status === 'pending');
+
+            if (state.parentMode && (pendingChoreItems.length > 0 || pendingSchoolItems.length > 0)) {
+                pendingBar.classList.remove('hidden');
+
+                // Render individual multi-kid chore approvals
+                if (pendingChoreItems.length > 0) {
+                    pendingChoresList.innerHTML = pendingChoreItems.map(({ chore, kidId }) => {
+                        const kid = getKid(kidId);
+                        return `
+                            <div class="flex flex-col sm:flex-row justify-between sm:items-center bg-white p-3 rounded-xl border border-yellow-200 gap-2 shadow-sm">
+                                <div class="flex items-center gap-3">
+                                    <span class="text-xl">${kid.avatar}</span>
+                                    <div>
+                                        <p class="text-xs text-slate-400 font-bold uppercase">${kid.name} completed chore:</p>
+                                        <p class="text-sm font-bold text-slate-800">${chore.title}</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-1.5 self-end sm:self-auto">
+                                    <button onclick="rejectChoreSubmission('${chore.id}', '${kidId}')" class="text-xs bg-red-100 text-red-600 hover:bg-red-200 py-1.5 px-3 rounded-lg font-bold">Reject</button>
+                                    <button onclick="approveChoreSubmission('${chore.id}', '${kidId}')" class="text-xs bg-emerald-600 text-white hover:bg-emerald-700 py-1.5 px-3 rounded-lg font-bold shadow-sm">Approve & +${chore.points} Coins</button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    pendingChoresList.innerHTML = `<p class="text-xs text-slate-400 italic">No chores currently pending.</p>`;
+                }
+
+                // Render school work approvals
+                if (pendingSchoolItems.length > 0) {
+                    pendingSchoolList.innerHTML = pendingSchoolItems.map(task => {
+                        const kid = getKid(task.assignee);
+                        return `
+                            <div class="flex flex-col sm:flex-row justify-between sm:items-center bg-white p-3 rounded-xl border border-yellow-200 gap-2 shadow-sm">
+                                <div class="flex items-center gap-3">
+                                    <span class="text-xl">${kid.avatar}</span>
+                                    <div>
+                                        <p class="text-xs text-slate-400 font-bold uppercase">${kid.name} completed homework (+${task.points || 15} Coins):</p>
+                                        <p class="text-sm font-bold text-slate-800">${task.title}</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-1.5 self-end sm:self-auto items-center">
+                                    ${task.imageProof ? `
+                                        <button onclick="openParentPreviewProofModal('${task.id}')" class="text-xs bg-blue-100 text-blue-700 hover:bg-blue-200 py-1.5 px-3 rounded-lg font-bold flex items-center gap-1">
+                                            <i class="fa-solid fa-image"></i> View Photo Proof
+                                        </button>
+                                    ` : `<span class="text-xs text-slate-400 italic">No Photo Attached</span>`}
+                                    <button onclick="rejectSchoolWorkProofDirect('${task.id}')" class="text-xs bg-red-100 text-red-600 hover:bg-red-200 py-1.5 px-3 rounded-lg font-bold">Reject</button>
+                                    <button onclick="approveSchoolWorkProofDirect('${task.id}')" class="text-xs bg-emerald-600 text-white hover:bg-emerald-700 py-1.5 px-3 rounded-lg font-bold shadow-sm">Approve & +${task.points || 15} Coins</button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    pendingSchoolList.innerHTML = `<p class="text-xs text-slate-400 italic">No homework currently pending.</p>`;
+                }
+
+            } else {
+                pendingBar.classList.add('hidden');
+            }
+
+            // Chores Board featuring Individual Sub-row Cards for Multi-kid Chores
+            const listEl = document.getElementById('chores-board-list');
+            listEl.innerHTML = state.chores.map(chore => {
+                const assignees = chore.assignees || [];
+                
+                // Build tracking elements for each child assigned
+                let assigneesStatusHTML = assignees.map(kidId => {
+                    const kid = getKid(kidId);
+                    const currentStatus = chore.statusMap ? chore.statusMap[kidId] : 'open';
+                    
+                    let statusBtnHTML = '';
+                    let labelClass = "text-slate-700 font-bold text-xs";
+                    
+                    if (currentStatus === 'approved') {
+                        labelClass = "line-through text-slate-400 text-xs font-semibold";
+                        statusBtnHTML = `<span class="text-emerald-600 font-extrabold text-[10px] bg-emerald-100 py-0.5 px-2 rounded-md flex items-center gap-1"><i class="fa-solid fa-circle-check"></i> Approved</span>`;
+                    } else if (currentStatus === 'pending') {
+                        statusBtnHTML = `<span class="text-yellow-600 font-extrabold text-[10px] bg-yellow-100 py-0.5 px-2 rounded-md flex items-center gap-1 animate-pulse"><i class="fa-solid fa-clock"></i> Pending Approval</span>`;
+                    } else {
+                        statusBtnHTML = `
+                            <button onclick="submitChoreForApproval('${chore.id}', '${kidId}')" class="text-[10px] bg-violet-600 hover:bg-violet-700 text-white font-extrabold py-0.5 px-2.5 rounded-lg transition-all">
+                                Complete
+                            </button>
+                        `;
+                    }
+
+                    return `
+                        <div class="flex items-center justify-between py-1.5 border-t border-slate-100">
+                            <span class="${labelClass} flex items-center gap-1.5">
+                                <span>${kid.avatar}</span> ${kid.name}
+                            </span>
+                            ${statusBtnHTML}
+                        </div>
+                    `;
+                }).join('');
+
+                if (assignees.length === 0) {
+                    assigneesStatusHTML = `<p class="text-[11px] text-slate-400 italic py-1 border-t border-slate-100">No assignees selected</p>`;
+                }
+
+                return `
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 transition-all hover:shadow-sm">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="flex items-center gap-3">
+                                <div class="bg-violet-50 rounded-xl p-2 border border-violet-100 flex flex-col items-center">
+                                    <span class="text-xs font-bold text-amber-500">+${chore.points}</span>
+                                    <span class="text-[8px] text-slate-400 font-black uppercase">Coins</span>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-slate-800">${chore.title}</h4>
+                                    <span class="text-[10px] font-bold text-slate-400 flex items-center gap-1 mt-0.5"><i class="fa-solid fa-rotate"></i> ${chore.repeats}</span>
+                                </div>
+                            </div>
+                            ${state.parentMode ? `
+                                <button onclick="deleteChore('${chore.id}')" class="text-red-400 hover:text-red-600 transition-colors p-1">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                        <div class="mt-2 space-y-1">
+                            ${assigneesStatusHTML}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Rewards selection board
+            const rewardsEl = document.getElementById('rewards-store-list');
+            if (state.kids.length === 0) {
+                rewardsEl.innerHTML = `<p class="text-center py-6 text-slate-400">Add a family member first to redeem rewards!</p>`;
+            } else {
+                rewardsEl.innerHTML = state.rewards.map(reward => {
+                    return `
+                        <div class="bg-slate-50 border border-slate-150 rounded-2xl p-4 flex items-center justify-between transition-all hover:shadow-sm">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-lg">
+                                    <i class="fa-solid ${reward.icon}"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-slate-800">${reward.title}</h4>
+                                    <p class="text-xs text-slate-400 font-bold">Cost: <span class="text-amber-500">${reward.cost} coins</span></p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <select id="buy-select-${reward.id}" class="text-xs border border-slate-200 rounded-lg py-1 px-2 focus:outline-none bg-white font-bold">
+                                    ${state.kids.map(k => `<option value="${k.id}">${k.name} (${k.points} pts)</option>`).join('')}
+                                </select>
+                                <button onclick="redeemReward('${reward.id}')" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-1.5 px-3 rounded-xl transition-all">
+                                    Redeem
+                                </button>
+                                ${state.parentMode ? `
+                                    <button onclick="deleteReward('${reward.id}')" class="text-red-400 hover:text-red-600 transition-colors px-1">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // --- STREAMING_CHUNK: School Board Kanban View Rendering ---
+        function renderSchoolBoard() {
+            if (state.schoolView === 'weekly') {
+                renderSchoolWeeklyView();
+                return;
+            }
+
+            const getColItems = (status) => state.schoolWork.filter(sw => sw.status === status);
+            const buildColHtml = (items) => {
+                if (items.length === 0) {
+                    return `<p class="text-center py-10 text-slate-400 text-xs font-semibold">Column empty</p>`;
+                }
+                return items.map(item => {
+                    const kid = getKid(item.assignee);
+                    let buttonRow = '';
+                    
+                    if (item.status === 'todo') {
+                        buttonRow = `<button onclick="updateSchoolStatus('${item.id}', 'progress')" class="w-full text-center bg-yellow-400 hover:bg-yellow-500 text-slate-800 font-bold py-1.5 px-3 text-xs rounded-xl">Start Homework 📝</button>`;
+                    } else if (item.status === 'progress') {
+                        buttonRow = `<button onclick="openSubmitHomeworkModal('${item.id}')" class="w-full text-center bg-blue-500 hover:bg-blue-600 text-white font-bold py-1.5 px-3 text-xs rounded-xl flex items-center justify-center gap-1">Complete & Upload Proof 📸</button>`;
+                    } else if (item.status === 'pending') {
+                        buttonRow = `
+                            <div class="text-center bg-yellow-100 border border-yellow-200 text-yellow-700 py-1.5 text-xs rounded-xl font-bold flex flex-col gap-1 items-center justify-center animate-pulse">
+                                <span><i class="fa-solid fa-spinner animate-spin"></i> Waiting on Parent</span>
+                                ${item.imageProof ? `
+                                    <button onclick="viewHomeworkProofKid('${item.id}')" class="text-[10px] text-blue-600 underline font-black hover:text-blue-800">View Sent Photo</button>
+                                ` : ''}
+                            </div>
+                        `;
+                    } else if (item.status === 'done') {
+                        buttonRow = `
+                            <div class="flex flex-col gap-1">
+                                <span class="text-center block bg-emerald-50 text-emerald-600 border border-emerald-100 py-1 text-xs rounded-xl font-bold"><i class="fa-solid fa-circle-check"></i> Approved & Paid!</span>
+                                ${state.parentMode ? `
+                                    <button onclick="updateSchoolStatus('${item.id}', 'todo')" class="w-full text-center bg-slate-100 hover:bg-slate-200 text-slate-600 py-1 text-[10px] rounded-lg font-bold">Restart Assignment</button>
+                                ` : ''}
+                            </div>
+                        `;
+                    }
+
+                    return `
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-3 relative group">
+                            <div>
+                                <div class="flex justify-between items-start mb-1.5">
+                                    <span class="text-[10px] px-2 py-0.5 bg-blue-50 text-blue-600 rounded-full font-bold uppercase tracking-wider">${item.subject}</span>
+                                    <span class="text-[10px] font-bold text-red-500"><i class="fa-solid fa-clock"></i> ${formatSimpleDate(item.dueDate, false)}</span>
+                                </div>
+                                <h4 class="text-sm font-extrabold text-slate-700 leading-tight">${item.title}</h4>
+                            </div>
+                            <div class="flex justify-between items-center text-xs text-slate-400">
+                                <span class="font-bold flex items-center gap-1 text-slate-600">
+                                    <span class="text-base">${kid.avatar}</span> ${kid.name}
+                                </span>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] font-bold text-amber-500 bg-amber-50 border border-amber-100 px-1.5 py-0.5 rounded-md">${item.points || 15} Coins</span>
+                                    ${state.parentMode ? `
+                                        <button onclick="deleteSchoolWork('${item.id}')" class="text-red-400 hover:text-red-600">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    `: ''}
+                                </div>
+                            </div>
+                            <div class="pt-1.5 border-t border-slate-100">
+                                ${buttonRow}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            };
+
+            const todoCol = getColItems('todo');
+            const progressCol = getColItems('progress');
+            const pendingCol = getColItems('pending');
+            const doneCol = getColItems('done');
+
+            document.getElementById('school-todo-count').innerText = todoCol.length;
+            document.getElementById('school-progress-count').innerText = progressCol.length + pendingCol.length;
+            document.getElementById('school-done-count').innerText = doneCol.length;
+
+            document.getElementById('school-todo-col').innerHTML = buildColHtml(todoCol);
+            document.getElementById('school-progress-col').innerHTML = buildColHtml([...progressCol, ...pendingCol]);
+            document.getElementById('school-done-col').innerHTML = buildColHtml(doneCol);
+        }
+
+        // --- Weekly Agenda Calendar View for Homework ---
+        function renderSchoolWeeklyView() {
+            const container = document.getElementById('school-weekly-view');
+            const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+            
+            const getTasksForDayName = (dayName) => {
+                return state.schoolWork.filter(task => {
+                    const taskDate = new Date(task.dueDate + 'T00:00:00');
+                    const taskDay = taskDate.toLocaleDateString('en-US', { weekday: 'long' });
+                    return taskDay === dayName;
+                });
+            };
+
+            container.innerHTML = weekdays.map(day => {
+                const dayTasks = getTasksForDayName(day);
+                let dayHeaderBg = "bg-slate-200 text-slate-700";
+                
+                const currentDayName = new Date().toLocaleDateString('en-US', { weekday: 'long' });
+                if (day === currentDayName) {
+                    dayHeaderBg = "bg-blue-600 text-white shadow-md animate-pulse";
+                }
+
+                let cardsHtml = dayTasks.map(task => {
+                    const kid = getKid(task.assignee);
+                    let statusBadge = '';
+                    
+                    if (task.status === 'todo') statusBadge = '<span class="bg-red-100 text-red-700 font-extrabold text-[9px] px-1.5 py-0.5 rounded-md">To Do</span>';
+                    else if (task.status === 'progress') statusBadge = '<span class="bg-yellow-100 text-yellow-700 font-extrabold text-[9px] px-1.5 py-0.5 rounded-md">Working</span>';
+                    else if (task.status === 'pending') statusBadge = '<span class="bg-blue-100 text-blue-700 font-extrabold text-[9px] px-1.5 py-0.5 rounded-md">Reviewing</span>';
+                    else if (task.status === 'done') statusBadge = '<span class="bg-green-100 text-green-700 font-extrabold text-[9px] px-1.5 py-0.5 rounded-md">Done</span>';
+
+                    return `
+                        <div class="bg-white rounded-xl p-2.5 border border-slate-200 space-y-2 hover:shadow-sm transition-all text-left">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-[9px] font-bold text-slate-400 tracking-tight block truncate">${task.subject}</span>
+                                ${statusBadge}
+                            </div>
+                            <h5 class="text-xs font-bold text-slate-700 leading-tight line-clamp-2">${task.title}</h5>
+                            <div class="flex justify-between items-center text-[10px] pt-1.5 border-t border-slate-100">
+                                <span class="font-bold text-slate-500">${kid.avatar} ${kid.name}</span>
+                                <span class="text-amber-500 font-bold">${task.points || 15}c</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                if (dayTasks.length === 0) {
+                    cardsHtml = `<p class="text-[10px] text-slate-400 italic py-6 text-center">Nothing due</p>`;
+                }
+
+                return `
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-2 flex flex-col h-[400px]">
+                        <div class="rounded-xl ${dayHeaderBg} py-1.5 px-2 text-center text-xs font-black tracking-wider uppercase mb-2">
+                            ${day}
+                        </div>
+                        <div class="space-y-2 flex-1 overflow-y-auto pr-0.5">
+                            ${cardsHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- STREAMING_CHUNK: Homework Submission Modal logic & Image upload ---
+        function openSubmitHomeworkModal(taskId) {
+            const task = state.schoolWork.find(t => t.id === taskId);
+            if (!task) return;
+
+            state.currentSelectedHomeworkId = taskId;
+            state.currentTempProofBase64 = null;
+
+            document.getElementById('submit-homework-id').value = taskId;
+            document.getElementById('submit-homework-title').innerText = task.title;
+
+            document.getElementById('homework-proof-file').value = '';
+            document.getElementById('proof-preview-img').src = '';
+            document.getElementById('proof-preview-img').classList.add('hidden');
+            document.getElementById('proof-upload-placeholder').classList.remove('hidden');
+
+            document.getElementById('submit-homework-modal').classList.remove('hidden');
+        }
+
+        function closeSubmitHomeworkModal() {
+            document.getElementById('submit-homework-modal').classList.add('hidden');
+            state.currentSelectedHomeworkId = null;
+            state.currentTempProofBase64 = null;
+        }
+
+        function previewHomeworkProof(event) {
+            const input = event.target;
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    state.currentTempProofBase64 = e.target.result;
+                    
+                    const img = document.getElementById('proof-preview-img');
+                    img.src = e.target.result;
+                    img.classList.remove('hidden');
+                    
+                    document.getElementById('proof-upload-placeholder').classList.add('hidden');
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function handleHomeworkSubmission(e) {
+            e.preventDefault();
+            const taskId = state.currentSelectedHomeworkId;
+            const task = state.schoolWork.find(t => t.id === taskId);
+            
+            if (!task) return;
+
+            task.status = 'pending';
+            task.imageProof = state.currentTempProofBase64 || null;
+
+            saveState();
+            closeSubmitHomeworkModal();
+            showToast("Homework sent to Parents with proof! Nice work! 🚀", "success");
+            playChime(true);
+            renderCurrentTab();
+        }
+
+        function viewHomeworkProofKid(taskId) {
+            const task = state.schoolWork.find(t => t.id === taskId);
+            if (!task || !task.imageProof) return;
+
+            const kid = getKid(task.assignee);
+            document.getElementById('parent-preview-details').innerText = `${kid.name} submitted proof for homework: "${task.title}"`;
+            document.getElementById('parent-preview-img').src = task.imageProof;
+            
+            const actionsContainer = document.getElementById('parent-preview-proof-modal').querySelector('.flex');
+            if (actionsContainer) actionsContainer.classList.add('hidden');
+
+            document.getElementById('parent-preview-proof-modal').classList.remove('hidden');
+        }
+
+        // Parent Approvals logic
+        function openParentPreviewProofModal(taskId) {
+            const task = state.schoolWork.find(t => t.id === taskId);
+            if (!task) return;
+
+            state.currentSelectedHomeworkId = taskId;
+            const kid = getKid(task.assignee);
+
+            document.getElementById('parent-preview-details').innerText = `Reviewing proof from ${kid.name} on "${task.title}". Rewards +${task.points || 15} Coins.`;
+            document.getElementById('parent-preview-img').src = task.imageProof || 'https://placehold.co/400x300/e2e8f0/94a3b8?text=No+image+proof+attached';
+            
+            const actionsContainer = document.getElementById('parent-preview-proof-modal').querySelector('.flex');
+            if (actionsContainer) actionsContainer.classList.remove('hidden');
+
+            document.getElementById('parent-preview-proof-modal').classList.remove('hidden');
+        }
+
+        function closeParentPreviewProofModal() {
+            document.getElementById('parent-preview-proof-modal').classList.add('hidden');
+        }
+
+        function approveSchoolWorkProof() {
+            const taskId = state.currentSelectedHomeworkId;
+            approveSchoolWorkProofDirect(taskId);
+            closeParentPreviewProofModal();
+        }
+
+        function rejectSchoolWorkProof() {
+            const taskId = state.currentSelectedHomeworkId;
+            rejectSchoolWorkProofDirect(taskId);
+            closeParentPreviewProofModal();
+        }
+
+        function approveSchoolWorkProofDirect(taskId) {
+            const task = state.schoolWork.find(t => t.id === taskId);
+            if (!task) return;
+
+            task.status = 'done';
+            
+            const kid = state.kids.find(k => k.id === task.assignee);
+            if (kid) {
+                kid.points += (task.points || 15);
+            }
+
+            saveState();
+            showToast(`Approved! Added ${task.points || 15} Coins to ${kid ? kid.name : 'Chore Buddy'}.`, "success");
+            playChime(true);
+            triggerConfetti();
+            renderCurrentTab();
+        }
+
+        function rejectSchoolWorkProofDirect(taskId) {
+            const task = state.schoolWork.find(t => t.id === taskId);
+            if (!task) return;
+
+            task.status = 'progress';
+            task.imageProof = null;
+
+            saveState();
+            showToast("Homework submission rejected. Sent back to kid's progress column.", "info");
+            playChime(false);
+            renderCurrentTab();
+        }
+
+        // --- STREAMING_CHUNK: Rendering Schedule Calendar Timeline ---
+        function renderCalendarSchedule() {
+            const filtersEl = document.getElementById('schedule-person-filters');
+            filtersEl.innerHTML = state.kids.map(kid => `
+                <button onclick="filterSchedule('${kid.id}')" class="w-full text-left px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-slate-50 border flex items-center justify-between transition-all ${state.scheduleFilter === kid.id ? 'bg-violet-50 text-violet-700 border-violet-100 font-extrabold shadow-sm' : 'border-slate-100 text-slate-500'}">
+                    <span>${kid.avatar} Only ${kid.name}</span>
+                    <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                </button>
+            `).join('');
+
+            const timeline = document.getElementById('schedule-timeline');
+            const filteredEvents = state.schedule.filter(ev => {
+                if (state.scheduleFilter === 'all') return true;
+                return ev.person === state.scheduleFilter;
+            });
+
+            const sortedEvents = [...filteredEvents].sort((a,b) => {
+                const dateCompare = new Date(a.date) - new Date(b.date);
+                if (dateCompare !== 0) return dateCompare;
+                return a.time.localeCompare(b.time);
+            });
+
+            if (sortedEvents.length === 0) {
+                timeline.innerHTML = `
+                    <div class="text-center py-10">
+                        <i class="fa-regular fa-calendar-times text-4xl text-slate-300 mb-2 block"></i>
+                        <p class="text-slate-400 text-sm font-semibold">No scheduled events found.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const grouped = {};
+            sortedEvents.forEach(ev => {
+                if (!grouped[ev.date]) grouped[ev.date] = [];
+                grouped[ev.date].push(ev);
+            });
+
+            let timelineHTML = '';
+            for (const date in grouped) {
+                const formattedDate = formatFullDate(date);
+                timelineHTML += `
+                    <div class="space-y-2">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span> ${formattedDate}
+                        </h4>
+                        <div class="pl-3 border-l-2 border-slate-150 space-y-2">
+                `;
+
+                grouped[date].forEach(ev => {
+                    const person = ev.person === 'Family' ? { name: 'Family', avatar: '🏡', color: 'bg-emerald-100 text-emerald-800' } : getKid(ev.person);
+                    const badgeClass = ev.person === 'Family' ? 'bg-slate-100 text-slate-700 border-slate-200' : `${person.color}`;
+                    timelineHTML += `
+                        <div class="bg-slate-50 border border-slate-150 rounded-2xl p-3 flex justify-between items-center hover:bg-slate-100/80 transition-all">
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs font-bold bg-white px-2 py-1 rounded-lg border border-slate-200 text-slate-500 shrink-0">
+                                    <i class="fa-regular fa-clock mr-1 text-pink-500"></i>${ev.time}
+                                </span>
+                                <span class="text-sm font-bold text-slate-700">${ev.title}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-lg ${badgeClass}">${person.avatar} ${person.name}</span>
+                                ${state.parentMode ? `
+                                    <button onclick="deleteScheduleEvent('${ev.id}')" class="text-red-400 hover:text-red-600 pl-1">
+                                        <i class="fa-solid fa-trash-can text-sm"></i>
+                                    </button>
+                                `: ''}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                timelineHTML += `
+                        </div>
+                    </div>
+                `;
+            }
+
+            timeline.innerHTML = timelineHTML;
+        }
+
+        // --- Meal Planner View rendering ---
+        function renderMealPlanner() {
+            const tableBody = document.getElementById('meal-plan-table-body');
+            const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+            tableBody.innerHTML = days.map(day => {
+                const dayMeals = state.meals[day] || { Breakfast: '', Lunch: '', Dinner: '', ingredients: '' };
+                return `
+                    <tr class="hover:bg-slate-50/50 transition-colors">
+                        <td class="py-4 px-4 font-bold text-slate-700 text-sm align-top">
+                            <span class="block">${day}</span>
+                            <span class="text-[10px] text-slate-400 font-extrabold uppercase">Weekly Plan</span>
+                        </td>
+                        <td class="py-3 px-4 text-sm text-slate-600 align-top">
+                            <div class="flex flex-col h-full justify-between">
+                                <p class="font-bold text-slate-700">${dayMeals.Breakfast || 'Not planned'}</p>
+                                <button onclick="openMealEditModal('${day}', 'Breakfast')" class="text-left text-[10px] text-orange-600 font-bold hover:underline mt-1.5"><i class="fa-regular fa-pen-to-square"></i> Edit Breakfast</button>
+                            </div>
+                        </td>
+                        <td class="py-3 px-4 text-sm text-slate-600 align-top">
+                            <div class="flex flex-col h-full justify-between">
+                                <p class="font-bold text-slate-700">${dayMeals.Lunch || 'Not planned'}</p>
+                                <button onclick="openMealEditModal('${day}', 'Lunch')" class="text-left text-[10px] text-orange-600 font-bold hover:underline mt-1.5"><i class="fa-regular fa-pen-to-square"></i> Edit Lunch</button>
+                            </div>
+                        </td>
+                        <td class="py-3 px-4 text-sm text-slate-600 align-top">
+                            <div class="flex flex-col h-full justify-between">
+                                <p class="font-bold text-slate-700">${dayMeals.Dinner || 'Not planned'}</p>
+                                <button onclick="openMealEditModal('${day}', 'Dinner')" class="text-left text-[10px] text-orange-600 font-bold hover:underline mt-1.5"><i class="fa-regular fa-pen-to-square"></i> Edit Dinner</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // --- Grocery Shopping Cart View rendering ---
+        function renderGroceries() {
+            const container = document.getElementById('groceries-container');
+            const categories = ['Produce', 'Dairy & Fridge', 'Bakery & Bread', 'Pantry & Dry Goods', 'Snacks & Sweets', 'Meat & Seafood', 'Other'];
+            
+            let html = '';
+            let totalItemsRendered = 0;
+
+            categories.forEach(cat => {
+                const items = state.groceries.filter(g => g.category === cat);
+                if (items.length > 0) {
+                    totalItemsRendered += items.length;
+                    
+                    let catIcon = "❓";
+                    if (cat === 'Produce') catIcon = "🥬";
+                    else if (cat === 'Dairy & Fridge') catIcon = "🥛";
+                    else if (cat === 'Bakery & Bread') catIcon = "🍞";
+                    else if (cat === 'Pantry & Dry Goods') catIcon = "🍝";
+                    else if (cat === 'Snacks & Sweets') catIcon = "🍿";
+                    else if (cat === 'Meat & Seafood') catIcon = "🥩";
+
+                    html += `
+                        <div class="space-y-2">
+                            <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                                <span>${catIcon}</span> ${cat}
+                            </h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    `;
+
+                    items.forEach(item => {
+                        html += `
+                            <div class="flex items-center justify-between p-3 rounded-2xl border transition-all ${item.checked ? 'bg-slate-50/70 border-slate-150 opacity-60' : 'bg-white border-slate-200 hover:shadow-sm'}">
+                                <div class="flex items-center gap-3">
+                                    <button onclick="toggleGroceryCheck('${item.id}')" class="w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${item.checked ? 'bg-emerald-500 border-emerald-500 text-white animate-scale' : 'border-slate-300 hover:border-slate-400'}">
+                                        ${item.checked ? '<i class="fa-solid fa-check text-xs"></i>' : ''}
+                                    </button>
+                                    <div>
+                                        <p class="text-sm font-bold ${item.checked ? 'line-through text-slate-400' : 'text-slate-700'}">${item.name}</p>
+                                        ${item.quantity ? `<span class="text-[10px] text-slate-400 font-bold bg-slate-100 py-0.5 px-1.5 rounded-md mt-0.5 inline-block">${item.quantity}</span>` : ''}
+                                    </div>
+                                </div>
+                                <button onclick="deleteGroceryItem('${item.id}')" class="text-slate-300 hover:text-red-500 transition-colors">
+                                    <i class="fa-solid fa-circle-minus text-lg"></i>
+                                </button>
+                            </div>
+                        `;
+                    });
+
+                    html += `
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            if (totalItemsRendered === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12">
+                        <i class="fa-solid fa-cart-flatbed-empty text-5xl text-slate-300 mb-2 block"></i>
+                        <p class="text-slate-400 text-sm font-bold">Your grocery list is empty!</p>
+                        <p class="text-slate-400 text-xs mt-1">Add items or populate directly from the Meal Planner.</p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = html;
+            }
+        }
+
+        // --- Date Formatters Helpers ---
+        function formatSimpleDate(dateStr, shortYear = false) {
+            const date = new Date(dateStr + 'T00:00:00');
+            const options = { month: 'short', day: 'numeric' };
+            if (!shortYear) options.weekday = 'short';
+            return date.toLocaleDateString('en-US', options);
+        }
+
+        // --- STREAMING_CHUNK: Formatting full date strings ---
+        function formatFullDate(dateStr) {
+            const date = new Date(dateStr + 'T00:00:00');
+            return date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+        }
+
+        // --- Master rendering logic launcher ---
+        function renderCurrentTab() {
+            renderHeaderKidsAvatars();
+            
+            if (state.activeTab === 'dashboard') {
+                renderDashboard();
+            } else if (state.activeTab === 'chores') {
+                renderChoresAndRewards();
+            } else if (state.activeTab === 'school') {
+                renderSchoolBoard();
+            } else if (state.activeTab === 'calendar') {
+                renderCalendarSchedule();
+            } else if (state.activeTab === 'meals') {
+                renderMealPlanner();
+            } else if (state.activeTab === 'groceries') {
+                renderGroceries();
+            }
+        }
+
+        // --- Family profile editing logic ---
+        function openManageFamilyModal() {
+            renderFamilyMembersList();
+            resetFamilyForm();
+            document.getElementById('manage-family-modal').classList.remove('hidden');
+        }
+
+        function closeManageFamilyModal() {
+            document.getElementById('manage-family-modal').classList.add('hidden');
+        }
+
+        function renderFamilyMembersList() {
+            const listContainer = document.getElementById('family-members-list');
+            if (state.kids.length === 0) {
+                listContainer.innerHTML = `<p class="text-center py-4 text-slate-400 text-xs">No family members found. Create one below!</p>`;
+                return;
+            }
+            listContainer.innerHTML = state.kids.map(kid => `
+                <div class="flex items-center justify-between p-3 bg-slate-50 border border-slate-150 rounded-2xl">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">${kid.avatar}</span>
+                        <div>
+                            <p class="text-sm font-bold text-slate-800">${kid.name}</p>
+                            <p class="text-[10px] text-amber-500 font-bold">${kid.points} coins</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-1">
+                        <button onclick="editFamilyMember('${kid.id}')" class="text-xs bg-indigo-50 text-indigo-600 hover:bg-indigo-100 px-3 py-1 rounded-lg font-bold">Edit</button>
+                        <button onclick="deleteFamilyMember('${kid.id}')" class="text-xs bg-red-50 text-red-600 hover:bg-red-100 px-3 py-1 rounded-lg font-bold">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function editFamilyMember(kidId) {
+            const kid = state.kids.find(k => k.id === kidId);
+            if (!kid) return;
+
+            document.getElementById('family-member-id').value = kid.id;
+            document.getElementById('family-input-name').value = kid.name;
+            document.getElementById('family-input-avatar').value = kid.avatar;
+            document.getElementById('family-input-color').value = kid.color;
+            document.getElementById('family-input-points').value = kid.points;
+
+            document.getElementById('family-form-title').innerText = `Editing Member: ${kid.name}`;
+            document.getElementById('family-submit-btn').innerText = `Save Changes`;
+        }
+
+        function resetFamilyForm() {
+            document.getElementById('family-member-id').value = '';
+            document.getElementById('family-input-name').value = '';
+            document.getElementById('family-input-avatar').selectedIndex = 0;
+            document.getElementById('family-input-color').selectedIndex = 0;
+            document.getElementById('family-input-points').value = '100';
+
+            document.getElementById('family-form-title').innerText = `Add New Member`;
+            document.getElementById('family-submit-btn').innerText = `Add Member`;
+        }
+
+        // --- STREAMING_CHUNK: Managing family and handling multi-assignees sync ---
+        function handleFamilySave(e) {
+            e.preventDefault();
+            const id = document.getElementById('family-member-id').value;
+            const name = document.getElementById('family-input-name').value.trim();
+            const avatar = document.getElementById('family-input-avatar').value;
+            const color = document.getElementById('family-input-color').value;
+            const points = parseInt(document.getElementById('family-input-points').value) || 0;
+
+            if (id) {
+                const kid = state.kids.find(k => k.id === id);
+                if (kid) {
+                    kid.name = name;
+                    kid.avatar = avatar;
+                    kid.color = color;
+                    kid.points = points;
+                    showToast(`Updated Profile for ${name}!`, "success");
+                }
+            } else {
+                const newId = 'kid-' + Date.now();
+                state.kids.push({ id: newId, name, avatar, color, points });
+                showToast(`Added ${name} to Family Scoreboard!`, "success");
+            }
+
+            saveState();
+            renderFamilyMembersList();
+            resetFamilyForm();
+            renderCurrentTab();
+        }
+
+        function deleteFamilyMember(kidId) {
+            const kid = state.kids.find(k => k.id === kidId);
+            if (!kid) return;
+
+            if (confirm(`Are you sure you want to delete ${kid.name} and clear their scoreboard status?`)) {
+                state.kids = state.kids.filter(k => k.id !== kidId);
+                
+                // Clear out of chore assignees and status tracker maps
+                state.chores.forEach(c => {
+                    if (c.assignees) {
+                        c.assignees = c.assignees.filter(id => id !== kidId);
+                    }
+                    if (c.statusMap && c.statusMap[kidId]) {
+                        delete c.statusMap[kidId];
+                    }
+                });
+
+                state.schoolWork.forEach(s => { if (s.assignee === kidId) s.assignee = ''; });
+                
+                saveState();
+                renderFamilyMembersList();
+                resetFamilyForm();
+                renderCurrentTab();
+                showToast("Family member removed.", "info");
+            }
+        }
+
+        // --- STREAMING_CHUNK: Managing Chores with Multi-Kid Logic ---
+        function openChoreModal() {
+            const container = document.getElementById('chore-assignees-container');
+            container.innerHTML = state.kids.map(k => `
+                <label class="flex items-center gap-2 px-2 py-1 hover:bg-slate-100 rounded-lg cursor-pointer">
+                    <input type="checkbox" name="chore-assignee-checkbox" value="${k.id}" class="w-4 h-4 text-violet-600 border-slate-300 rounded focus:ring-violet-500">
+                    <span class="text-xs font-bold text-slate-700">${k.avatar} ${k.name}</span>
+                </label>
+            `).join('');
+            document.getElementById('add-chore-modal').classList.remove('hidden');
+        }
+
+        function closeChoreModal() {
+            document.getElementById('add-chore-modal').classList.add('hidden');
+        }
+
+        function handleNewChore(e) {
+            e.preventDefault();
+            const title = document.getElementById('chore-title').value;
+            const points = parseInt(document.getElementById('chore-points').value);
+            const repeats = document.getElementById('chore-repeats').value;
+
+            // Fetch list of checked checkboxes
+            const checkedBoxes = document.querySelectorAll('input[name="chore-assignee-checkbox"]:checked');
+            const assignees = Array.from(checkedBoxes).map(cb => cb.value);
+
+            if (assignees.length === 0) {
+                showToast("Please assign at least one family member!", "error");
+                return;
+            }
+
+            // Create initial status tracking mapping
+            const statusMap = {};
+            assignees.forEach(kidId => {
+                statusMap[kidId] = 'open';
+            });
+
+            const newChore = {
+                id: 'chore-' + Date.now(),
+                title,
+                points,
+                assignees,
+                repeats,
+                statusMap
+            };
+
+            state.chores.push(newChore);
+            saveState();
+            closeChoreModal();
+            document.getElementById('new-chore-form').reset();
+            showToast("New Chore Added!", "success");
+            playChime(true);
+            renderCurrentTab();
+        }
+
+        function deleteChore(choreId) {
+            state.chores = state.chores.filter(c => c.id !== choreId);
+            saveState();
+            showToast("Chore deleted.", "info");
+            renderCurrentTab();
+        }
+
+        function submitChoreForApproval(choreId, kidId) {
+            const chore = state.chores.find(c => c.id === choreId);
+            if (!chore) return;
+
+            if (!chore.statusMap) chore.statusMap = {};
+            chore.statusMap[kidId] = 'pending';
+
+            saveState();
+            showToast("Chore submitted for approval!", "success");
+            playChime(true);
+            triggerConfetti();
+            renderCurrentTab();
+        }
+
+        function approveChoreSubmission(choreId, kidId) {
+            const chore = state.chores.find(c => c.id === choreId);
+            if (!chore) return;
+
+            if (!chore.statusMap) chore.statusMap = {};
+            chore.statusMap[kidId] = 'approved';
+            
+            const kid = state.kids.find(k => k.id === kidId);
+            if (kid) {
+                kid.points += chore.points;
+            }
+
+            saveState();
+            showToast(`Approved! Points rewarded to ${kid ? kid.name : 'Chore Buddy'}.`, "success");
+            playChime(true);
+            triggerConfetti();
+            renderCurrentTab();
+        }
+
+        function rejectChoreSubmission(choreId, kidId) {
+            const chore = state.chores.find(c => c.id === choreId);
+            if (!chore) return;
+
+            if (!chore.statusMap) chore.statusMap = {};
+            chore.statusMap[kidId] = 'open';
+
+            saveState();
+            showToast("Chore sent back to list.", "info");
+            playChime(false);
+            renderCurrentTab();
+        }
+
+        // --- Rewards shop handling controllers ---
+        function openRewardModal() {
+            document.getElementById('add-reward-modal').classList.remove('hidden');
+        }
+
+        function closeRewardModal() {
+            document.getElementById('add-reward-modal').classList.add('hidden');
+        }
+
+        function handleNewReward(e) {
+            e.preventDefault();
+            const title = document.getElementById('reward-title').value;
+            const cost = parseInt(document.getElementById('reward-cost').value);
+            const icon = document.getElementById('reward-icon').value;
+
+            const newReward = { id: 'reward-' + Date.now(), title, cost, icon };
+            state.rewards.push(newReward);
+            
+            saveState();
+            closeRewardModal();
+            document.getElementById('new-reward-form').reset();
+            showToast("New Reward Added!", "success");
+            playChime(true);
+            renderCurrentTab();
+        }
+
+        function deleteReward(rewardId) {
+            state.rewards = state.rewards.filter(r => r.id !== rewardId);
+            saveState();
+            showToast("Reward removed.", "info");
+            renderCurrentTab();
+        }
+
+        function redeemReward(rewardId) {
+            const reward = state.rewards.find(r => r.id === rewardId);
+            if (!reward) return;
+
+            const kidId = document.getElementById(`buy-select-${reward.id}`).value;
+            const kid = state.kids.find(k => k.id === kidId);
+
+            if (!kid) return;
+
+            if (kid.points >= reward.cost) {
+                kid.points -= reward.cost;
+                saveState();
+                showToast(`Hurray! ${kid.name} redeemed "${reward.title}"!`, "success");
+                triggerConfetti();
+                playChime(true);
+                renderCurrentTab();
+            } else {
+                showToast(`Needs ${reward.cost - kid.points} more coins. Keep doing chores!`, "error");
+                playChime(false);
+            }
+        }
+
+        // --- School work creation controllers ---
+        function openSchoolModal() {
+            const select = document.getElementById('school-student');
+            select.innerHTML = state.kids.map(k => `<option value="${k.id}">${k.avatar} ${k.name}</option>`).join('');
+            document.getElementById('add-school-modal').classList.remove('hidden');
+        }
+
+        function closeSchoolModal() {
+            document.getElementById('add-school-modal').classList.add('hidden');
+        }
+
+        function handleNewSchoolWork(e) {
+            e.preventDefault();
+            const title = document.getElementById('school-title').value;
+            const subject = document.getElementById('school-subject').value;
+            const assignee = document.getElementById('school-student').value;
+            const dueDate = document.getElementById('school-date').value;
+            const points = parseInt(document.getElementById('school-points-input').value) || 15;
+
+            const newTask = {
+                id: 'school-' + Date.now(),
+                title,
+                subject,
+                assignee,
+                dueDate,
+                status: 'todo',
+                points,
+                imageProof: null
+            };
+
+            state.schoolWork.push(newTask);
+            saveState();
+            closeSchoolModal();
+            document.getElementById('new-school-form').reset();
+            showToast("School task added!", "success");
+            playChime(true);
+            renderCurrentTab();
+        }
+
+        function updateSchoolStatus(taskId, nextStatus) {
+            const task = state.schoolWork.find(t => t.id === taskId);
+            if (!task) return;
+
+            task.status = nextStatus;
+            saveState();
+            showToast(`Task status updated!`, "info");
+            renderCurrentTab();
+        }
+
+        function deleteSchoolWork(taskId) {
+            state.schoolWork = state.schoolWork.filter(t => t.id !== taskId);
+            saveState();
+            showToast("Homework task deleted.", "info");
+            renderCurrentTab();
+        }
+
+        // --- Calendar handling controllers ---
+        function filterSchedule(target) {
+            state.scheduleFilter = target;
+            renderCurrentTab();
+        }
+
+        function openCalendarModal() {
+            const select = document.getElementById('event-person');
+            select.innerHTML = '<option value="Family">👨‍👩‍👧‍👦 Family (All)</option>';
+            state.kids.forEach(k => {
+                select.innerHTML += `<option value="${k.id}">${k.avatar} ${k.name}</option>`;
+            });
+            document.getElementById('add-calendar-modal').classList.remove('hidden');
+        }
+
+        function closeCalendarModal() {
+            document.getElementById('add-calendar-modal').classList.add('hidden');
+        }
+
+        // --- STREAMING_CHUNK: Calendar submission handler ---
+        function handleNewEvent(e) {
+            e.preventDefault();
+            const title = document.getElementById('event-title').value;
+            const date = document.getElementById('event-date').value;
+            const time = document.getElementById('event-time').value;
+            const person = document.getElementById('event-person').value;
+
+            const newEvent = { id: 'event-' + Date.now(), title, date, time, person };
+            state.schedule.push(newEvent);
+            
+            saveState();
+            closeCalendarModal();
+            document.getElementById('new-calendar-form').reset();
+            showToast("Event scheduled successfully!", "success");
+            playChime(true);
+            renderCurrentTab();
+        }
+
+        function deleteScheduleEvent(eventId) {
+            state.schedule = state.schedule.filter(ev => ev.id !== eventId);
+            saveState();
+            showToast("Event removed.", "info");
+            renderCurrentTab();
+        }
+
+        // --- Meal planning and grocery list handlers ---
+        function openMealEditModal(day, type) {
+            document.getElementById('edit-meal-day').value = day;
+            document.getElementById('edit-meal-type').value = type;
+            document.getElementById('edit-meal-label').innerText = `What's planned for ${type} on ${day}?`;
+
+            const current = state.meals[day] ? state.meals[day][type] : '';
+            document.getElementById('edit-meal-input-name').value = current;
+            
+            const ingr = state.meals[day] ? state.meals[day].ingredients : '';
+            document.getElementById('edit-meal-input-items').value = ingr;
+
+            document.getElementById('meal-edit-modal').classList.remove('hidden');
+        }
+
+        function closeMealEditModal() {
+            document.getElementById('meal-edit-modal').classList.add('hidden');
+        }
+
+        function handleMealEditSave(e) {
+            e.preventDefault();
+            const day = document.getElementById('edit-meal-day').value;
+            const type = document.getElementById('edit-meal-type').value;
+            const val = document.getElementById('edit-meal-input-name').value;
+            const ingr = document.getElementById('edit-meal-input-items').value;
+
+            if (!state.meals[day]) {
+                state.meals[day] = { Breakfast: '', Lunch: '', Dinner: '', ingredients: '' };
+            }
+
+            state.meals[day][type] = val;
+            state.meals[day].ingredients = ingr;
+
+            saveState();
+            closeMealEditModal();
+            showToast(`Meal updated for ${day}!`, "success");
+            playChime(true);
+            renderCurrentTab();
+        }
+
+        function autoAddMealsToGroceries() {
+            let count = 0;
+            const keys = Object.keys(state.meals);
+            
+            keys.forEach(day => {
+                const dayPlan = state.meals[day];
+                if (dayPlan && dayPlan.ingredients) {
+                    const itemsArr = dayPlan.ingredients.split(',');
+                    itemsArr.forEach(item => {
+                        const trimmed = item.trim();
+                        if (trimmed) {
+                            const exists = state.groceries.some(g => g.name.toLowerCase() === trimmed.toLowerCase());
+                            if (!exists) {
+                                state.groceries.push({
+                                    id: 'groc-' + Math.random().toString(36).substring(2, 9),
+                                    name: trimmed,
+                                    quantity: 'Needed',
+                                    category: 'Pantry & Dry Goods',
+                                    checked: false
+                                });
+                                count++;
+                            }
+                        }
+                    });
+                }
+            });
+
+            saveState();
+            if (count > 0) {
+                showToast(`Added ${count} ingredients to shopping list.`, "success");
+                playChime(true);
+            } else {
+                showToast("All ingredients are already on your grocery list!", "info");
+            }
+        }
+
+        function handleNewGrocery(e) {
+            e.preventDefault();
+            const name = document.getElementById('grocery-input-name').value;
+            const quantity = document.getElementById('grocery-input-qty').value;
+            const category = document.getElementById('grocery-input-category').value;
+
+            const newItem = { id: 'groc-' + Date.now(), name, quantity, category, checked: false };
+            state.groceries.push(newItem);
+            
+            saveState();
+            document.getElementById('add-grocery-form').reset();
+            showToast(`"${name}" added to list!`, "success");
+            playChime(true);
+            renderCurrentTab();
+        }
+
+        function toggleGroceryCheck(itemId) {
+            const item = state.groceries.find(g => g.id === itemId);
+            if (!item) return;
+
+            item.checked = !item.checked;
+            saveState();
+            playChime(true);
+            renderCurrentTab();
+        }
+
+        function deleteGroceryItem(itemId) {
+            state.groceries = state.groceries.filter(g => g.id !== itemId);
+            saveState();
+            renderCurrentTab();
+        }
+
+        function clearCompletedGroceries() {
+            const before = state.groceries.length;
+            state.groceries = state.groceries.filter(g => !g.checked);
+            const cleared = before - state.groceries.length;
+
+            saveState();
+            if (cleared > 0) {
+                showToast(`Cleared ${cleared} items!`, "info");
+                playChime(true);
+            } else {
+                showToast(`No checked items found to clear.`, "info");
+            }
+            renderCurrentTab();
+        }
+
+        // --- STREAMING_CHUNK: Initializing on startup load & legacy migrations ---
+        window.onload = function() {
+            loadState();
+            
+            if (!state.kids) state.kids = [];
+            if (!state.chores) state.chores = [];
+            if (!state.rewards) state.rewards = [];
+            if (!state.schoolWork) state.schoolWork = [];
+            if (!state.schedule) state.schedule = [];
+            if (!state.meals) state.meals = {};
+            if (!state.groceries) state.groceries = [];
+            if (!state.schoolView) state.schoolView = 'kanban';
+
+            // Legacy schema migration converter (string assignee -> array assignees)
+            state.chores.forEach(c => {
+                if (c.assignee && !c.assignees) {
+                    c.assignees = [c.assignee];
+                    c.statusMap = {};
+                    c.statusMap[c.assignee] = c.status || 'open';
+                    delete c.assignee;
+                    delete c.status;
+                    delete c.doneToday;
+                }
+            });
+
+            setSchoolView(state.schoolView);
+            renderCurrentTab();
+        };
+    </script>
+</body>
+</html>
